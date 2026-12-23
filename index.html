@@ -1,0 +1,824 @@
+<!doctype html><html lang="ru"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>DNA · Лаборатория</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#d9dedb;color:#14212b;font:17px/1.38 'Segoe UI',Arial,sans-serif;--blue:#234adf;--line:#c9cfcb;--ink:#14212b}main{max-width:480px;margin:auto;background:#f4f5ef;min-height:100svh;display:flex;flex-direction:column;padding:max(12px,env(safe-area-inset-top)) clamp(14px,5vw,24px) max(18px,env(safe-area-inset-bottom))}header,footer,.row{display:flex;align-items:center;gap:8px}header,footer{justify-content:space-between}header{border-bottom:1px solid var(--line);margin-bottom:24px;padding-bottom:8px}small,label,code,header strong{font: bold 13px/1.4 Consolas,monospace;letter-spacing:.04em}label{display:block;color:var(--blue);margin:18px 0 8px;text-transform:uppercase}h1{font-size:clamp(29px,8vw,38px);letter-spacing:-.043em;line-height:1.06;margin:0 0 12px;text-wrap:balance}p{margin:0 0 14px}button{line-height:1.2;font-family:inherit;font-weight:600;font-size:16px;cursor:pointer;min-height:46px;color:var(--blue);border:none;background:none;padding:6px;border-radius:10px;touch-action:manipulation;transition:transform .15s,background .18s}button:active{transform:scale(.965)}button:focus-visible{outline:3px solid #ef7547}button:disabled{pointer-events:none;color:#68747c;background:transparent;box-shadow:none}section{margin:auto 0;padding:12px 0 20px}.row>*{flex:1;min-width:0;text-align:center}.key,.slot,.action{font:bold 23px Consolas,monospace;background:white;min-height:60px;box-shadow:0 3px #bac5d2;border:1px solid #d6dcd9;border-radius:12px}.slot{background:#e5e9e6;box-shadow:none;color:var(--ink);display:grid;place-items:center;position:relative}.target{border:2px dashed var(--blue);color:var(--blue);background:#e5ebff}.key.on,.action{background:var(--blue);color:white;box-shadow:0 3px #163599;border-color:transparent}.action{font:600 17px 'Segoe UI',Arial;width:100%;margin:8px 0;min-height:56px}.key.on{animation:land .18s ease-out}@keyframes land{from{transform:translateY(-5px)}}.wide{display:block;width:100%;margin:6px auto}.note{border-top:1px solid var(--line);padding:14px 0;font-size:15px}.note strong{color:#066c64;margin-right:8px}footer button{font-size:15px}.night{background:#0d1d2b;color:#f6f7ed;--blue:#ffce84;--line:#364754}.night .action{color:#112231;box-shadow:none}.night h1{font-size:42px}.night section{margin:auto -5.5%;overflow:hidden}canvas{width:100%;display:block}.big{font:bold clamp(36px,10vw,50px) Consolas,monospace;color:var(--blue);margin:20px 0}.meter{height:5px;flex:1;display:flex;gap:4px;margin:0 8px}.meter i{flex:1;background:var(--line)}.meter i.done{background:var(--blue)}
+
+.matrix{display:grid;grid-template-columns:repeat(10,1fr);align-items:center;text-align:center;font:14px Consolas,monospace}.matrix button{min-height:36px;padding:0;border-radius:4px;color:#14212b;font: bold 17px Consolas,monospace}.matrix .mark{background-color:#ffd9c8}.matrix .diag{background-image:linear-gradient(45deg,transparent 36%,#f4866266 36% 64%,transparent 64%)}.matrix .on{background:var(--blue);color:white}.track{display:flex;width:100%;justify-content:space-between;align-items:center;border-bottom:1px solid var(--line);border-radius:0;font-size:16px;min-height:54px}.track code{font-size:21px;letter-spacing:.18em}.error{color:#a53618;font-weight:600}.strip{border-bottom:4px solid #e87544}.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}.grid small{font-size:11px;display:block}.grid .key{font-size:20px}dialog{border:none;border-radius:16px;width:min(92%,420px);color:var(--ink);padding:24px}dialog::backdrop{background:#0d1d2baa} @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+.night .note strong{color:#ffce84}main[data-step="1"] section,main[data-step="10"] section{margin:0 0 auto}main[data-step="1"]>p,main[data-step="10"]>p{min-height:4.2em}main[data-step="1"] section{padding-top:clamp(12px,8svh,85px)}main[data-step="10"] h1{font-size:29px}
+.night .note strong{color:#ffce84}
+main[data-step="1"] section{padding-top:0}
+main[data-step="1"]>p{min-height:0}
+main[data-step="1"] .slot{border:0}
+main[data-step="1"] .slot.filled{background:#d6e0ff;color:#173ac0}
+main[data-step="1"] .key:not(:disabled){background:var(--blue);color:white;box-shadow:0 3px #153291}
+main[data-step="1"] .key:disabled{opacity:.42}
+.instruction{font-weight:650;font-size:19px;margin:26px 0 12px}
+.sample{border-block:1px solid var(--line);margin:10px 0 16px;padding:12px 0;display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.sample code{display:block;font-size:21px;letter-spacing:.13em}
+.repeat{color:#aa361b}
+.math{font: bold 24px/1.5 Consolas,monospace;margin:14px 0}
+.guide{background:#e5e9e6;padding:14px;border-radius:10px}
+main[data-step="3"] .key{font:600 17px 'Segoe UI',sans-serif}
+main[data-step="5"] .track{border:1px solid #c6cfde;background:white;margin:8px 0;padding:12px;border-radius:10px}
+@media(max-height:700px){header{margin-bottom:12px}section{padding:4px 0 12px}.instruction{margin-top:14px}}
+
+header .back{padding:0 6px 0 0;white-space:nowrap}
+header strong{white-space:nowrap}
+header .meter{margin:0;gap:2px}
+.forecast{display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid var(--line);padding:10px 6px}
+.forecast code,.answer{font:bold 23px Consolas,monospace;letter-spacing:.14em}
+.forecast.repeat{background:#ffe5d9;color:#882c10}
+.forecast small{font-size:12px}
+.answer{color:var(--blue)}
+main[data-step="5"] .track{font-weight:600}
+main[data-step="4"] section,main[data-step="5"] section{padding:0 0 6px}
+main[data-step="4"] label,main[data-step="5"] label{margin-top:8px}
+.flow{display:flex;align-items:center;justify-content:space-between;padding:15px 0;border-block:1px solid var(--line)}
+.flow b{font: bold 25px Consolas,monospace;letter-spacing:.12em}
+.flow mark{background:#c9dcff;color:#12339c;padding:2px}
+@media(max-width:355px){header strong{font-size:11px}header button{font-size:14px}header{gap:5px}}
+
+.rules{display:grid;grid-template-columns:1.45fr 1fr 1fr;align-items:stretch;gap:3px;margin:14px 0;font-size:15px}
+.rules>*{display:grid;place-items:center;text-align:center;padding:9px 2px}
+.rules b{background:#e2e8fc;color:#1639b8;font-size:18px}
+.rules span{text-align:left;justify-items:start}
+.rules strong{border-bottom:1px solid #bdc7cb}
+.lesson{padding:10px 0;border-top:1px solid var(--line);font-size:16px}
+.lesson h3{margin:0 0 6px;font-size:18px}
+.lesson p{margin:6px 0}
+.lesson code,.eq{font:bold 18px/1.45 Consolas,monospace;color:#163ab8}
+.method{font-size:14px;display:block;font-weight:400}
+.track span{text-align:left}
+main:is([data-step="2"],[data-step="3"],[data-step="8"],[data-step="9"]) section{padding:0 0 8px}
+.work{padding:10px 0;border-top:1px solid var(--line)}
+.work .key{min-height:46px;font-size:19px;border-radius:8px;display:grid;place-items:center;gap:2px}
+.work small{font-size:13px;font-weight:400}
+.work .eq{display:flex;justify-content:space-between;margin-bottom:8px;align-items:center}
+.eq span{font:600 15px 'Segoe UI',sans-serif;color:#14212b}
+.work p{font-size:16px;margin:4px 0 10px}
+.work .key small{font-size:14px}
+.work .on{animation:none}
+.work mark{background:#dce5ff;color:#113393}
+main[data-step="3"] header{margin-bottom:14px}
+main[data-step="3"] .work{padding:8px 0 10px}
+.draft{display:flex;justify-content:space-between;align-items:center;font-size:15px;padding:4px 0}
+.draft code{font-size:18px}
+dialog{max-height:88svh}
+
+main[data-step="3"] .work .key{display:flex;align-items:center;justify-content:center;gap:6px;padding:3px}
+main[data-step="3"] .work .eq{margin:0}
+main[data-step="3"] .work{padding:5px 0 8px}
+main[data-step="3"] .draft{padding:0}
+main[data-step="3"] .action{margin:0}
+main[data-step="8"] header{margin-bottom:14px}
+main[data-step="8"] .rules{margin:4px 0 12px}
+main[data-step="8"] .lesson{padding-bottom:0}
+main[data-step="21"] section{padding:0}
+.start-demo label{margin-top:0}
+.start-demo .flow{border:0;margin-top:8px;font-size:15px}
+.start-demo .flow b{color:#163ab8}
+.start-demo .lesson code{font-size:clamp(15px,4.6vw,18px)}
+.start-demo .lesson{padding:9px 0}
+
+main[data-step="21"] header{margin-bottom:8px}
+main[data-step="21"] h1{font-size:29px}
+main[data-step="21"]>p{font-size:16px;margin-bottom:8px}
+#reader{margin:auto 0}
+#reader button{font-size:15px;line-height:1.15}
+#reader .row button{background:#e2e7e6;color:#233649}
+#reader button[aria-pressed=true]{background:var(--blue);color:white}
+#reader .chooser{display:flex;align-items:center;gap:6px;margin-bottom:6px}
+.chooser strong{font-size:14px;width:28%}
+.chooser button{flex:1;background:#e3e7e6;color:#14212b}
+#reader .switches{display:grid;grid-template-columns:repeat(4,1fr);gap:5px}
+#reader .switches button{background:#e2e7e6;font-size:14px;color:#14212b}
+#reader .switches button[aria-pressed=true]{background:#244ce4;color:white}
+#reader .switches b{font-size:16px;display:block}
+#reader svg{display:block;width:100%;max-height:264px;margin:6px auto}
+#reader .formula{text-align:center;font:bold 20px/1.35 Consolas,monospace}
+#reader .formula div{font-size:17px;color:#405468}
+#reader .reason{font-size:16px;min-height:4.2em;margin:8px 0}
+#reader .row button:disabled{opacity:.42}
+#reader .row button:nth-child(2){flex:1.55;color:#183dac;background:#dfe6fe}
+#reader .row{gap:5px}
+#reader .run path.trace{stroke-dasharray:1;stroke-dashoffset:1;animation:trace .25s linear forwards}
+#reader .run path.toAnswer{animation-delay:.45s}
+#reader .run .land{animation:land .2s .7s ease-out backwards}
+#reader .run .combine{animation:land .2s .25s ease-out backwards}
+@keyframes trace{to{stroke-dashoffset:0}}
+@media(prefers-reduced-motion:reduce){#reader .run path.trace{stroke-dashoffset:0;animation:none}#reader .run .land,#reader .run .combine{animation:none}}
+@media(max-height:760px){#reader svg{max-height:210px}#reader .reason{font-size:15px}main[data-step="21"] footer{display:none}}
+main[data-step='2'] mark{background:#dce5ff;color:#113393;border-radius:4px;padding:1px 3px}
+
+main:is([data-step="1"],[data-step="2"]) header{margin-bottom:16px}
+main[data-step="1"]>p{min-height:0}
+main:is([data-step="1"],[data-step="2"]) section{padding:0;margin:auto 0}
+.ruleHead{display:flex;align-items:center;justify-content:space-between;border-top:1px solid var(--line);padding:10px 0;color:#173ab5}
+.ruleHead small{color:#516576}
+#reader .tip{font-size:16px;margin:12px 0;min-height:2.8em}
+#reader .row button.key{background:white;color:var(--blue);font:bold 23px Consolas,monospace;flex:1}
+#reader .row button.key.on{background:#244ce4;color:white}
+#reader .key small{display:block;font-size:14px;font-weight:400}
+#reader .undo{min-height:72px;display:grid;place-items:center}
+#reader .formula{margin-top:9px}
+.padSpace{height:72px}
+main[data-step="2"] .error{margin:10px 0 0;font-size:15px}
+@media(max-height:700px){main:is([data-step="1"],[data-step="2"]) header{margin-bottom:6px}main:is([data-step="1"],[data-step="2"]) #reader svg{max-height:180px}#reader .undo{min-height:46px}}
+#reader .placed{animation:land .18s ease-out}
+main[data-step="2"] #reader .row button.key.on{animation:none}
+
+main:is([data-step="6"],[data-step="20"]) section{padding:0 0 12px}
+.recorded{border-block:1px solid var(--line);margin:0 0 14px;padding:8px 0}
+.recorded div{display:flex;align-items:center;justify-content:space-between;padding:4px 0}
+.recorded code{font-size:21px}
+.recorded mark{background:#dce5ff;color:#113393;border-radius:4px;padding:1px 5px}
+.decodeMath{text-align:center;font:bold 22px Consolas,monospace}
+.decodeMath span{color:#066c64}.decodeMath b{color:#244ce4}
+.compare{display:flex;justify-content:space-between;text-align:center;margin:12px 0 18px;font-size:15px}
+.compare .decodeMath{font-size:clamp(16px,5vw,21px);margin-top:5px}
+.pairPrompt{font-size:16px;font-weight:600;margin:18px 0 10px}
+.decoder{max-width:320px;margin:auto}
+.decoder .key{position:relative}
+.decoder .key small{position:absolute;left:8px;top:6px}
+.decoder .key:first-child.on{background:#066c64;box-shadow:0 3px #054e48}
+.decoder .key:disabled:not(.on){background:#e5e9e6}
+.decoder svg{display:block;width:100%;fill:#14212b}
+.decoder path{stroke-width:3;fill:none;stroke-linecap:round}
+.decoder .ghost{stroke:#b6c4c6;stroke-dasharray:4 6}
+.decoder .live{stroke:#244ce4}
+.decoder .live:first-child{stroke:#066c64}
+.decoded{width:64px;line-height:48px;margin:auto;text-align:center;background:#14212b;color:white;border-radius:10px;font:bold 24px/48px Consolas,monospace}
+main:is([data-step="20"],[data-step="12"]) .decoded{animation:land .2s ease-out}
+@media(max-height:740px){.decoder{max-width:260px}.pairPrompt{margin:8px 0}}
+
+.dnaText{font:bold clamp(15px,4.4vw,20px)/1.65 Consolas,monospace;display:flex;justify-content:space-between;padding:12px 0 18px;color:#14212b}
+.firstRead,.dnaWord{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;text-align:center}
+.firstRead div{display:grid;gap:3px}
+.firstRead b{font:bold 23px Consolas,monospace;color:#066c64}
+.firstRead code{font-size:clamp(13px,3.8vw,16px)}
+.dnaWord{grid-template-columns:repeat(7,1fr);gap:3px}
+.dnaWord button{padding:9px 0;min-width:0;background:#fff;color:#15232f;border:1px solid #d5dad7;border-radius:7px}
+.dnaWord button[aria-pressed=true]{color:white;background:#234adf}
+.dnaWord code{font-size:clamp(13px,3.6vw,16px)}
+.dnaWord b{display:block;font-size:23px;margin-top:8px;animation:land .2s ease-out backwards;animation-delay:calc(var(--i)*.09s)}
+#tripDetail{padding:15px 0;border-bottom:1px solid var(--line)}
+.tripRoute{text-align:center;margin-bottom:10px;font-size:20px}
+.tripRoute code{font-size:19px}
+.alphabet{display:grid;grid-template-columns:repeat(3,1fr);gap:6px 12px}
+.alphabet div{display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid var(--line);padding:6px 3px}
+.alphabet code{font-size:16px}
+.alphabet b{color:#066c64}
+
+.manualExample{margin:18px 0;text-align:center}
+main:is([data-step="20"],[data-step="12"]) section{padding:0}
+main:is([data-step="20"],[data-step="12"]) header{margin-bottom:14px}
+.wordSlots,.paperLine{display:grid;grid-template-columns:repeat(var(--tripColumns,7),minmax(0,1fr));gap:4px;text-align:center}
+.wordSlots button{padding:4px 0 7px;border-radius:8px;color:#14212b;background:#e4e9e6}
+.wordSlots button[aria-pressed=true]{color:white;background:#234adf}
+.wordSlots small,.wordSlots b{display:block}
+.wordSlots b{font-size:23px}
+.paperHead{display:flex;align-items:center;justify-content:space-between;margin:6px 0}
+.paperHead button{font-size:15px}
+.paperLine{padding:6px 0;border-block:1px solid var(--line)}
+.paperLine code{padding:6px 0;font-size:clamp(13px,3.8vw,17px)}
+.paperLine .active{background:#dbe4ff;color:#113393;border-radius:4px}
+.inputGuide{text-align:center;font:bold 23px/1.35 Consolas,monospace;margin-top:12px}
+.manualHint{text-align:center;min-height:2.7em;font-size:15px;margin:6px 0}
+.tripDraft{display:flex;align-items:center;justify-content:center;gap:8px;font:bold 24px Consolas,monospace;margin:10px 0 20px}
+.tripDraft b,.tripDraft strong{border-radius:8px;background:#e2e8e4;width:46px;line-height:50px;text-align:center}
+.tripDraft .nextBase{outline:2px dashed #234adf;background:#e1e9ff}
+.tripDraft strong{background:#122539;color:white}
+.basePad small{display:block;color:#485566;font-size:15px}
+.manualTip{display:grid;min-height:72px;align-items:center;font-size:15px;color:#42505b}
+main:is([data-step="20"],[data-step="12"]) .error{font-size:15px}
+
+.bitGuide{display:flex;align-items:center;justify-content:center;gap:6px;min-height:64px;margin:6px auto}
+.bitGuide span{display:grid;justify-items:center;gap:2px;min-width:40px;padding:4px;color:#516576;font:bold 20px/1.1 Consolas,monospace}
+.bitGuide span:first-child{border-right:1px solid var(--line);padding-right:10px}
+.bitGuide small{font:600 15px/1.25 Consolas,monospace;letter-spacing:.06em}
+.bitGuide .operand{color:#1439b7;background:#e4eaff;border-radius:6px}
+.bitGuide b{color:#14212b;font:bold 16px Consolas,monospace}
+
+
+.wordSlots button.correct,.tripDraft strong.correct{background:#08734f;color:white}
+.wordSlots button.wrong,.tripDraft strong.wrong{background:#b12d22;color:white}
+.wordSlots button:is(.correct,.wrong)[aria-pressed=true]{outline:2px solid #14212b;outline-offset:1px}
+.manualTip.success{color:#086348;font-weight:600}
+.inputGuide.wrong{color:#b12d22}
+main:is([data-step="20"],[data-step="12"]) .action.retry{background:#b12d22;box-shadow:0 3px #842116}
+
+.rack,.tray,.compareStrip,.stripEntry{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:26px 8px;text-align:center}
+.rack{margin:12px 0}
+.piece,.tray button{font:bold 20px Consolas,monospace;position:relative;min-height:60px;background:white;border:1px solid #c6d1d1}
+.piece small{position:absolute;top:3px;left:6px;font-size:12px}
+.piece:disabled,.tray button:disabled{background:#e2e7e4;color:#55636d}
+.piece.target{background:#e4ecff;border:2px dashed #244ce4}
+.piece:nth-child(-n+3)::after,.tray button:nth-child(-n+3)::after{content:'';position:absolute;top:100%;height:26px;left:50%;border-left:2px dashed #95a4ac}
+.piece.joined:nth-child(-n+3)::after,.tray button:nth-child(-n+3)::after{border-left:3px solid #08786d}
+.piece.demoPair,.piece.under{color:white;background:#234adf}
+.piece.chosen,.tray .mate{outline:3px solid #088473;outline-offset:1px}
+.tray .on{background:#234adf;color:white}
+.tray button:disabled{box-shadow:none}
+.benchTitle{display:flex;align-items:center;justify-content:space-between;font-size:15px}
+.route,.sampleInfo{text-align:center}
+.route{margin:24px 0 12px;font:16px Consolas,monospace}
+.route .endpoint{color:#234adf;border-bottom:3px solid}
+.route .between{color:#066c64}
+.paperExplain{margin-top:24px}
+.paper02{border:1px solid #b6c1ca;border-top:9px solid #244ce4;background:white;padding:12px;margin:12px 0;box-shadow:0 4px 6px #19344a0c}
+.paper02>div:first-child{display:flex;align-items:center;justify-content:space-between;margin-bottom:10px}
+.paper02 b{font:bold 26px Consolas,monospace;color:#244ce4}
+.flapButton,.paperCode{width:100%;background:#eef1f5;border-top:2px dashed #8394a3;border-radius:0;min-height:62px;display:flex;align-items:center;justify-content:center;gap:12px}
+.paperCode code,.stripEntry code,.compareStrip code{font-size:clamp(18px,5vw,23px)}
+.paperCode{animation:land .2s ease-out}
+.paperCaption{font-size:15px}
+.stripEntry,.compareStrip{padding:10px 0;margin-bottom:12px;background:#dfe7ff;color:#1639b8;border-radius:8px}
+.compareStrip.picked{background:#fff;color:#15232f}
+main:is([data-step="10"],[data-step="11"],[data-step="12"],[data-step="23"],[data-step="24"]) section{padding:0 0 6px}
+main:is([data-step="10"],[data-step="11"],[data-step="12"],[data-step="23"],[data-step="24"]) header{margin-bottom:14px}
+main[data-step="10"]>p{min-height:4.15em;margin-bottom:0}
+main[data-step="10"] .rack{margin-top:4px}
+main[data-step="12"] .rack{margin-top:0}
+main[data-step="12"] .wide{margin:0 auto}
+main[data-step="12"] label{margin:8px 0}
+main[data-step="12"] .key{min-height:48px}
+main[data-step="12"] .piece{min-height:52px}
+
+.foldDiagram{height:196px;position:relative;margin:10px 0}
+.fragment,.fragment:disabled{position:absolute;width:calc(16.6667% - 4px);top:54px;left:calc(var(--n)*16.6667% + 2px);background:white;color:#14212b;border:1px solid #b9c8ce;padding:4px 0;height:82px;transition:top .25s ease-out,left .25s ease-out,width .25s ease-out}
+.fragment:nth-child(1){--n:0}.fragment:nth-child(2){--n:1}.fragment:nth-child(3){--n:2}.fragment:nth-child(4){--n:3}.fragment:nth-child(5){--n:4}.fragment:nth-child(6){--n:5}
+.fragment>*{display:block}
+.fragment small{font-size:12px;opacity:.8}
+.fragment code{font-size:clamp(14px,4vw,17px)}
+.fragment b{font-size:19px;margin-top:3px}
+.folded .fragment{top:0;width:calc(33.333% - 8px);left:calc(var(--n)*33.333% + 4px)}
+.folded .fragment:nth-child(n+4){top:112px;left:calc((var(--n) - 3)*33.333% + 4px)}
+.folded .fragment:nth-child(-n+3)::after{content:'';position:absolute;top:100%;left:50%;height:32px;border-left:3px solid #08786d}
+.folded .fragment[aria-pressed=true]{color:white;background:#234adf}
+.foldBtnSmall{background:#dce6ff}
+.foldInfo{min-height:164px;font-size:16px}
+.tray .firstPick{border:2px solid #244ce4}
+main[data-step="10"] h1{font-size:28px}
+main[data-step="10"]>p{min-height:3em}
+.folded .fragment:disabled{opacity:1}
+
+.overExample,.leadDNA,.joinedDNA{font:bold clamp(18px,4.7vw,22px) Consolas,monospace;text-align:center;border-block:1px solid var(--line);padding:20px 0}
+.overExample{font-size:clamp(23px,6.6vw,32px);line-height:1.55;display:grid;grid-template-columns:repeat(8,1ch);justify-content:center;letter-spacing:0;padding:35px 0}
+.overExample div{white-space:nowrap;grid-column:1/6;grid-row:1}
+.overExample div+div{grid-column:4/9;grid-row:2}
+.overExample b,.joinedDNA b{background:#234adf;color:white;border-radius:4px}
+.merged div:first-child{animation:mergeTop .25s ease-out both}
+.merged div:last-child{animation:mergeBottom .25s ease-out both}
+@keyframes mergeTop{to{transform:translateY(50%)}}
+@keyframes mergeBottom{to{transform:translateY(-50%)}}
+@media(prefers-reduced-motion:reduce){.merged div:first-child{transform:translateY(50%)}.merged div:last-child{transform:translateY(-50%)}}
+.overExplain{margin-top:24px}
+.leadDNA{letter-spacing:.35em;font-size:28px;margin-bottom:22px}
+.pool{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.dnaPiece{font:bold 23px Consolas,monospace;background:white;min-height:58px;color:#14212b;box-shadow:0 3px #bac5d2}
+.dnaPiece span:first-child{color:#193bb7;background:#e1e9ff;border-radius:5px}
+.dnaPiece span:last-child{border-bottom:2px solid #79918e}
+.dnaPiece:disabled{opacity:.42;text-decoration:line-through}
+.joinedDNA{font-size:clamp(19px,5.6vw,26px);padding:16px 0}
+.chainLog{margin:12px 0;min-height:3em;color:#415469}
+.chainLog code{white-space:nowrap}
+.decodedLine{color:#066c64;line-height:1.7}
+main[data-step="10"]>p{min-height:4.15em}
+main[data-step="10"] section{margin:0 0 auto}
+.newBases{display:inline-block;animation:land .2s ease-out}
+.chainLog b{font-family:Consolas,monospace;color:#066c64}
+
+.sheetSample,.chainEdit,.word02{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:6px;padding:12px 0 18px}
+.sheetSample code{font-size:17px}
+.sheetSample s{color:#8f3916}
+.chainEdit code{font-size:clamp(18px,5.1vw,22px);padding:6px;background:#e4e9e6;border-radius:6px;letter-spacing:.08em}
+.chainEdit .here{color:white;background:#234adf}
+.word02 b{font:bold 23px Consolas,monospace;width:35px;text-align:center;border-bottom:2px solid #08786d}
+.dictHeader{display:flex;align-items:center;justify-content:space-between;position:sticky;top:0;background:white;z-index:1}
+.choose02{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:5px}
+.choose02 button{background:#e8edfb;padding:3px}
+.choose02 code{color:#14212b;font-size:15px}
+main[data-step="12"] .leadDNA{margin-bottom:12px;padding:10px}
+main[data-step="13"] .big{overflow-wrap:anywhere;white-space:pre-wrap}
+.chainEdit u{text-decoration-thickness:2px;text-underline-offset:3px}
+
+main:is([data-step="25"],[data-step="14"]) header{margin-bottom:14px}
+main:is([data-step="25"],[data-step="14"]) section{padding:0 0 6px}
+main:is([data-step="14"],[data-step="17"],[data-step="25"]) header{margin-bottom:10px}
+main:is([data-step="14"],[data-step="17"]) section{padding:0}
+main[data-step="14"] h1{font-size:27px;margin-bottom:6px}
+main[data-step="14"]>p{font-size:15px;margin-bottom:8px}
+.sdGrid,.sdKeys{display:grid;grid-template-columns:repeat(4,minmax(0,1fr))}
+.sdGrid{grid-template-rows:repeat(4,minmax(0,1fr));width:min(100%,40svh,352px);margin:auto;aspect-ratio:1;border:2px solid #203647;background:white;border-radius:9px;overflow:hidden}
+.sdGrid button:active{transform:none}
+main[data-step="14"] .sdPrompt{min-height:46px;display:grid;align-items:center;font-size:15px;font-weight:600}
+.sdGrid>*{display:grid;place-items:center;min-height:0;font:700 clamp(24px,7vw,34px) Consolas,monospace;padding:0;border-radius:0;border-right:1px solid #ccd4dc;border-bottom:1px solid #ccd4dc;position:relative}
+.sdGrid>:nth-child(2n){border-right:2px solid #203647}
+.sdGrid>:nth-child(4n){border-right:none}
+.sdGrid>:nth-child(n+5):nth-child(-n+8){border-bottom:2px solid #203647}
+.sdGrid>:nth-child(n+13){border-bottom:none}
+.sdGrid .near{background:#eaf0ff}
+.sdGrid button{font-weight:500}
+.sdGrid .marked,.sdSample b,.sdCode b{background:#ffe5a1}
+.sdGrid .current{box-shadow:inset 0 0 0 2.5px var(--blue);background:#d8e3ff}
+.sdGrid .current.marked{background:#ffda74}
+.sdGrid i{position:absolute;top:4px;left:5px;color:#764200;font:bold 13px/1 Arial}
+.sdCode,.sdTools,.sdSample,.sdPin{display:flex;align-items:center;justify-content:center;gap:6px}
+.sdCode{justify-content:space-between;margin-bottom:9px;font-weight:600;font-size:15px}
+.sdCode b,.sdSample b,.sdPin b{display:grid;place-items:center;min-width:36px;height:38px;border-radius:7px;font:700 22px Consolas,monospace}
+.sdCode b{min-width:0;flex:0 0 12%}
+.sdCode span{flex:1}
+.sdKeys{gap:8px;margin:12px 0 3px}
+.sdKeys button,.pinKeys button{background:white;box-shadow:0 2px #c6d0dc;padding:0;font:700 22px Consolas,monospace}
+.sdTools button{font-size:14px;flex:1;padding:2px}
+.sdSample{margin:18px auto 24px;gap:10px}
+.sdSample b,.sdPin b{width:53px;height:56px;font-size:30px}
+.sdSample em{font-style:normal;animation:sdIn .3s backwards}
+.sdSample b:nth-child(2) em{animation-delay:.4s}
+.sdSample b:nth-child(3) em{animation-delay:.8s}
+@keyframes sdIn{from{opacity:0;transform:translateY(-5px)}}
+.sdPin b{background:#fff;border-bottom:2px solid #b6c1cc}
+.sdPin b.next{border-color:var(--blue)}
+.pinKeys{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:18px auto;width:min(100%,320px)}
+.pinKeys button:last-child{font-size:16px}
+main[data-step="14"] .action{margin:0;min-height:46px}
+@media(max-height:740px){
+ main:is([data-step="14"],[data-step="17"]){padding-block:3px}
+ main[data-step="14"] header{padding:0;margin:0}
+ main[data-step="14"] h1{display:none}
+ main[data-step="14"]>p{margin:5px 0;font-size:14px}
+ .sdGrid{width:min(100%,38svh);margin:auto}
+ .sdKeys{margin-top:5px}
+ .sdTools button{min-height:36px}
+}
+@media(max-height:620px){
+ main[data-step="14"] .sdCode{margin:2px 0;font-size:13px}
+ main[data-step="14"] .sdCode b{height:30px}
+ main[data-step="14"]>p{font-size:13px;line-height:1.2}
+ main[data-step="14"] .sdKeys button{min-height:40px}
+ main[data-step="14"] .action,main[data-step="14"] .sdPrompt{min-height:40px;font-size:14px}
+ main[data-step="17"] h1{font-size:24px;margin:0 0 4px}
+ main[data-step="17"]>p,main[data-step="17"] .error{font-size:14px;margin:0 0 6px}
+ main[data-step="17"] header{padding:0;margin-bottom:5px}
+ .pinKeys{gap:5px;margin:8px auto}
+ .sdPin b{height:40px}
+ main[data-step="17"] .action{margin:0;min-height:44px}
+}
+.sdKeys small{display:block;color:#546475;font-size:13px}
+.sdKeys button{padding:5px}
+</style><main></main><dialog></dialog><script>
+const el=document.querySelector('main'),dlg=document.querySelector('dialog'),abc='ACGT',letters=' АБВГДЕЖЗИЙКЛМНОПРСТУФХЦЧШЩЪЫЬЭЮЯ0123456789',v=x=>abc.indexOf(x),xor=(a,b)=>abc[v(a)^v(b)],read=s=>[...s].map((c,i)=>xor(c,s[i-1]||'A')).join(''),decode=s=>read(s).match(/.../g).map(([a,b,c])=>letters[v(a)*16+v(b)*4+v(c)]).join('')
+let page=0,t='',sum='',bit='',src='',cardCode='',demoJoined=false,msg=''
+const btn=(a,f,c='',off=false)=>'<button class="'+c+'" '+(off?'disabled':'')+' onclick="act(()=>{'+f+'})">'+a+'</button>',go=n=>'page='+n,action=(a,f)=>btn(a,f,'action'),line=s=>'<div class=row>'+s+'</div>',tag=s=>'<label>'+s+'</label>',key=(a,f,on=false,off=false)=>btn(a,f,'key'+(on?' on':''),off),keys=(f,on='',list=abc)=>line([...list].map((a,i)=>key(a,f(a,i),on===a)).join('')),fail=s=>msg=s
+
+const trail=[]
+let launched=false, draftFor='', endings=['','','','']
+const rules=['Сумма · вход','Сумма · ответ','XOR · вход','XOR · ответ']
+const ruleName=i=>'<span>Правило '+(i+1)+'<span class=method>'+rules[i]+'</span></span>'
+const bitsOf=c=>v(c).toString(2).padStart(2,'0')
+const example='<div class=lesson><h3>Сумма по кругу</h3><p>A = 0, C = 1, G = 2, T = 3. Складывай числа. Если вышло 4 или больше, вычти 4.</p><code>C + C → 1 + 1 = 2 → G</code><br><code>G + T → 2 + 3 = 5 → 1 → C</code></div>'+
+'<div class=lesson><h3>XOR · сравнение битов</h3><p>A = 00, C = 01, G = 10, T = 11. Сравни левые цифры, потом правые. Одинаковые дают 0, разные — 1.</p><code>C XOR C → 01 XOR 01 → 00 → A</code><p>Оба раза цифры совпали. А если сравнить 01 и 10, обе пары разные, получится 11, то есть T.</p></div>'
+const trialLetter='C'
+function firstStep(c){
+ const n=v(c),bits=bitsOf(c)
+ return '<div class="lesson"><h3>Сумма · правила 1 и 2</h3><code>A + '+c+' → 0 + '+n+' = '+n+' → '+c+'</code><p>Прибавляем ноль. Число остаётся тем же.</p></div>'+
+ '<div class="lesson"><h3>XOR · правила 3 и 4</h3><code>A XOR '+c+' → 00 XOR '+bits+' = '+bits+'</code><p>С нулём каждый бит остаётся собой. 0 XOR 0 даёт 0, а 1 XOR 0 даёт 1. Получаем ту же букву <b>'+c+'</b>.</p></div>'
+}
+const memoryExample='<div class=lesson><h3>Откуда брать соседнюю букву?</h3><p>На втором шаге для обоих правил сложения получаем <b>C + C = G</b>. Вход начинается с C C, ответ — с C G. Теперь для третьей буквы A важен выбор соседа.</p><p>№1 берёт C из входа <b>C C A</b>.<br><code>C + A = C → C G C</code></p><p>№2 берёт G из ответа <b>C G _</b>.<br><code>G + A = G → C G G</code></p><p>№3 и №4 выбирают соседа так же, но применяют XOR.</p></div>'
+function lesson(content){dlg.innerHTML=content+'<button class=action onclick="dlg.close()">Вернуться</button>';dlg.showModal();dlg.scrollTop=0}
+
+let step=0
+function beginForecast(){
+ if(t!==draftFor){sum=bit='';endings.fill('');draftFor=t}
+ step=0;page=2
+}
+function second(i){return i<2?sum:bit}
+function workRule(){return step<2?step*2:step-2}
+function answer(c){
+ if(step===0)sum=c
+ else if(step===1)bit=c
+ else endings[step-2]=c
+}
+function advance(){
+ const rule=workRule(),pos=step<2?1:2
+ if((pos===1?second(rule):endings[rule])!==model(rule)[pos]){
+   fail(rule<2?'Попробуй ещё раз. После 3 счёт идёт с нуля.':'Сравни биты по парам. Одинаковые дают 0, разные — 1.')
+   return
+ }
+ if(step===5)page=4
+ else step++
+}
+function buildReader(){
+ const rule=workRule(),pos=step<2?1:2,op=rule<2?'+':'XOR',encode=rule<2?v:bitsOf
+ const left=rule%2?second(rule):t[pos-1],right=t[pos]
+ const selected=step<2?second(rule):endings[rule]
+ const output=t[0]+(second(rule)||'?')+(endings[rule]||'?')
+ const chart=chainSVG(t,rule,pos,output,!selected)
+ const title=step<2?(step?'№3 и №4 · XOR':'№1 и №2 · Сумма'):'№'+(rule+1)+' · '+rules[rule]
+ const formula='<div class=formula><span style="color:#066c64">'+left+'</span> '+op+' <span style="color:#244ce4">'+right+'</span> = '+(selected||'?')+'<div>'+encode(left)+' '+op+' '+encode(right)+' = '+(selected?encode(selected):'?')+'</div></div>'
+ const pad=line([...abc].map(c=>key(c+'<small>'+encode(c)+'</small>',"answer('"+c+"')",c===selected)).join(''))
+ const instruction=rule<2?'Если сумма ≥ 4, вычти 4.':'Разные биты дают 1, одинаковые — 0.'
+ return '<div id="reader"><div class="ruleHead"><b>'+title+'</b><small>'+ (step+1)+' / 6</small></div>'+chart+formula+'<p class="tip">'+instruction+'</p>'+pad+'</div>'
+}
+
+function checkpoint(){return {page,t,step,offset:scrollY}}
+function back(){
+  const last=trail.pop()
+  if(!last)return
+  if(launched&&last.page===2)return back()
+  page=last.page;step=last.step
+
+  if(!launched&&[1,4].includes(page))t=last.t
+  msg='';render();scrollTo(0,last.offset)
+}
+function act(fn){
+  msg=''
+  const prev=checkpoint()
+  fn()
+  const moved=prev.step!==step||prev.page!==page
+  if(moved){
+    if((prev.page===19&&page===18)&&trail.at(-1)?.page===page)trail.pop()
+    else if(prev.page===4&&page===1){while(trail.length&&trail.pop().page!==1){}}
+    else trail.push(prev)
+  }
+  render()
+  if(moved)scrollTo(0,0)
+}
+function explain(){
+ const bits=c=>v(c).toString(2).padStart(2,'0')
+ dlg.innerHTML='<h2>Как читается '+t+'?</h2><p>В начале в памяти A. Поэтому и A + '+t[0]+', и A XOR '+t[0]+' дают '+t[0]+'. Для второй они по-разному объединяют '+t[0]+' и '+t[1]+'.</p><p><b>1 и 2 · Сложение</b><br>A, C, G, T означают 0, 1, 2, 3. После 3 снова идёт 0.<br>'+v(t[0])+' + '+v(t[1])+' = '+(v(t[0])+v(t[1]))+((v(t[0])+v(t[1]))>=4?' → вычитаем 4 → '+v(model(0)[1]):'')+' → '+model(0)[1]+'</p><p><b>3 и 4 · XOR</b><br>A = 00, C = 01, G = 10, T = 11. Сравниваем цифры по одной. Разные дают 1, одинаковые дают 0.<br>'+bits(t[0])+' XOR '+bits(t[1])+' = '+bits(model(2)[1])+' → '+model(2)[1]+'</p><p>Для третьей буквы '+t[2]+' правила 1 и 3 используют вторую букву твоей тройки. Правила 2 и 4 берут вторую букву своего ответа.</p>'+[0,1,2,3].map(i=>'<div>Правило '+(i+1)+' · '+(i%2?model(i)[1]:t[1])+(i<2?' + ':' XOR ')+t[2]+' = '+model(i)[2]+' → <b>'+model(i)+'</b></div>').join('')+'<button class=action onclick="dlg.close()">К прогнозам</button>'
+ dlg.showModal()
+}
+function model(n,input=t){let out='';for(let i=0;i<input.length;i++){let b=(n%2?out:input)[i-1]||'A';out+=n<2?abc[(v(input[i])+v(b))%4]:xor(input[i],b)}return out}
+const demo={input:'ACT',rule:0,pos:0,playing:false,timer:null}
+function stopDemo(){
+ clearTimeout(demo.timer)
+ demo.playing=false
+}
+function demoChange(field,value){
+ stopDemo()
+ demo[field]=value
+ paintChain(true)
+}
+function playChain(){
+ if(demo.playing){stopDemo();paintChain(false);return}
+ demo.playing=true
+ if(demo.pos===2)demo.pos=0
+ paintChain(true)
+}
+function chainSVG(input,rule,pos,out,animate){
+ const fromOut=rule%2===1,plus=rule<2
+ const a=input[pos],b=pos?(fromOut?out:input)[pos-1]:'A',ans=out[pos]
+ const op=plus?'+':'XOR',enc=plus?v:bitsOf
+ const x=150+pos*78,px=x-78,py=fromOut?194:38
+ const blue='#244ce4',teal='#066c64',ink='#14212b'
+ function box(cx,cy,ch,kind){
+  const color=ch==='?'?'#244ce4':kind==='current'?blue:kind==='previous'?teal:kind==='result'?ink:''
+  return '<g transform="translate('+cx+' '+cy+')"><g class="'+(kind==='result'&&ch!=='?'?(animate?'land':'placed'):'')+'"><rect x="-23" y="-23" width="46" height="46" rx="11" fill="'+(color||'#fff')+'" stroke="'+(color||'#bcc7c8')+'" '+(kind==='empty'?'stroke-dasharray="4 4"':'')+'/><text text-anchor="middle" y="8" fill="'+(color?'white':ink)+'" font-size="25" font-family="Consolas, monospace">'+ch+'</text></g></g>'
+ }
+ function wire(path,color,extra=''){
+  return '<path class="trace '+extra+'" d="'+path+'" pathLength="1" stroke="'+color+'" stroke-width="3" fill="none" stroke-linecap="round" marker-end="url(#arrow'+color.slice(1)+')"/>'
+ }
+ let chart='<svg class="'+(animate?'run':'')+'" viewBox="0 0 350 230" role="img" aria-label="Шаг '+(pos+1)+'. '+b+' '+op+' '+a+' даёт '+ans+'"><defs>'+[blue,teal,ink].map(c=>'<marker id="arrow'+c.slice(1)+'" markerWidth="6" markerHeight="6" refX="5" refY="3" orient="auto"><path d="M0 0L6 3L0 6Z" fill="'+c+'"/></marker>').join('')+'</defs>'
+ chart+='<g font-size="13" font-weight="600" fill="'+ink+'"><text x="0" y="43">Вход</text><text x="0" y="199">Ответ</text><text x="30" y="107" text-anchor="middle" fill="'+teal+'">Память</text><text x="30" y="129" text-anchor="middle" fill="'+teal+'">A = 0</text></g>'
+ chart+='<path d="M111 9V87 M111 145V223" stroke="#899aab" stroke-dasharray="4 4"/>'
+ for(const y of [38,194]){
+  chart+='<path d="M150 '+y+'H306" stroke="#b6c4c6" stroke-width="3"/>'
+  for(let i=-1;i<3;i++){
+   const firstPair=pos<0&&i===0&&input.length>0
+   let c=i<0?'A':firstPair?input[0]:y===38?(input[i]||'·'):i<=pos?out[i]:'·'
+   let kind=firstPair?'current':i===pos?(y===38?'current':'result'):i===pos-1&&y===py?'previous':c==='·'?'empty':''
+   chart+=i===-1&&kind!=='previous'?'<text x="72" y="'+(y+7)+'" text-anchor="middle" fill="#516576" font-size="20">A</text>':box(150+i*78,y,c,kind)
+  }
+ }
+ if(pos>=0){chart+=wire('M'+x+' 62V88',blue)+wire('M'+px+' '+(fromOut?170:62)+' Q'+px+' 116 '+(x-32)+' 116',teal)
+ chart+='<g transform="translate('+x+' 116)"><g class="combine"><rect x="-29" y="-21" width="58" height="42" rx="13" fill="#dbe4ff"/><text y="7" text-anchor="middle" fill="'+ink+'" font-size="20" font-weight="700">'+op+'</text></g></g>'+wire('M'+x+' 138V166',ink,'toAnswer')}
+
+ if(pos<0){
+   chart=chart.replace(/aria-label="[^"]*"/,'aria-label="Вход '+input+'. '+(input?'Первая буква ответа тоже '+input[0]:'Ответ пока пуст')+'"')
+   if(input)chart+=wire('M150 62V166',blue)+'<g fill="'+ink+'" font-size="15"><text x="174" y="106">Первая буква</text><text x="174" y="127">всегда та же</text></g>'
+ }
+ return chart+'</svg>'
+}
+function paintChain(animate){
+ clearTimeout(demo.timer)
+ const root=document.getElementById('reader')
+ if(!root)return
+ const {input,rule,pos,playing}=demo, out=model(rule,input)
+ const old=document.activeElement?.dataset.control
+ const chart=chainSVG(input,rule,pos,out,animate)
+ const fromOut=rule%2===1,plus=rule<2
+ const a=input[pos],b=pos?(fromOut?out:input)[pos-1]:'A',ans=out[pos]
+ const op=plus?'+':'XOR',enc=plus?v:bitsOf,blue='#244ce4',teal='#066c64'
+ const choose=(field,item,title)=>'<button data-control="'+field+item+'" aria-pressed="'+(demo[field]===item)+'" onclick="demoChange(&quot;'+field+'&quot;,'+(typeof item==='number'?item:'&quot;'+item+'&quot;')+')">'+title+'</button>'
+ const reason=pos===0?'Первая буква всегда та же. В обоих рядах слева A (ноль), поэтому и сумма, и XOR дают '+a+'.':pos===1?'Первая буква входа и ответа одна и та же — '+b+'. Переключи №1 и №3, чтобы сравнить операции.':input==='ACT'?'В обеих цепочках вторая буква C. Переключись на CCA и сравни №1 с №2 на этом же шаге.':'Для '+a+' берём '+b+' из '+(fromOut?'ответа':'входа')+'. Сравни с №'+(fromOut?rule:rule+2)+' — стрелка пойдёт из '+(fromOut?'входа':'ответа')+'.'
+ const number=plus?v(a)+v(b):bitsOf(ans)
+ root.innerHTML='<div class=chooser><strong>Цепочка</strong>'+['ACT','CCA'].map(c=>choose('input',c,c)).join('')+'</div><div class=switches>'+rules.map((r,i)=>choose('rule',i,'<b>№'+(i+1)+'</b>'+r.replace(' · ','<br>'))).join('')+'</div>'+chart+
+ '<div class=formula aria-live="polite"><span style="color:'+teal+'">'+b+'</span> '+op+' <span style="color:'+blue+'">'+a+'</span> = '+ans+'<div>'+enc(b)+' '+op+' '+enc(a)+' = '+number+(plus&&number>=4?' → '+(number-4):'')+'</div></div><p class=reason>'+reason+'</p>'+
+ '<div class=row><button data-control="prev" aria-label="Предыдущий шаг" onclick="demoChange(&quot;pos&quot;,demo.pos-1)" '+(!pos?'disabled':'')+'>←</button><button data-control="play" onclick="playChain()">'+(playing?'Ⅱ Пауза':pos===2?'↻ Сначала':'▶ Пуск')+'</button><button data-control="next" aria-label="Следующий шаг" onclick="demoChange(&quot;pos&quot;,demo.pos+1)" '+(pos===2?'disabled':'')+'> '+(pos+1)+'/3 →</button></div>'
+ if(old)root.querySelector('[data-control="'+old+'"]')?.focus({preventScroll:true})
+ if(playing)demo.timer=setTimeout(()=>{
+   if(demo.pos===2){stopDemo();paintChain(false)}
+   else {demo.pos++;paintChain(true)}
+ },2400)
+}
+document.addEventListener('visibilitychange',()=>{if(document.hidden&&demo.playing){stopDemo();paintChain(false)}})
+function help(h){
+ if([10,11,23].includes(page)){
+  const rule='Последние две буквы одной карточки должны совпасть с первыми двумя другой. При записи вторую копию этих двух букв пропускай. Например, ACG и CGT дают ACGT.'
+  const tip='Найди карточку, к началу которой нельзя приставить ни одну другую. Если видишь два продолжения, проверь, куда ведёт каждое.'
+  lesson('<h3>'+(h?'Подсказка':'Как соединять')+'</h3><p>'+(h?tip:rule)+'</p>');return
+ }
+ if(page===20||page===6||page===12){
+  lesson(h?'<h3>Где взять две буквы?</h3><p>Для первой позиции возьми последнюю букву предыдущей тройки и первую текущей. В самом начале вместо предыдущей бери A.</p><p>Затем возьми с бумаги позиции 1 и 2, потом 2 и 3. Вводи только результаты.</p>':'<h3>Правило №4 · чтение</h3><p>№1, №2 и №3 — номера букв внутри текущей тройки в записи. Для каждого результата бери две соседние буквы записи.</p><p>Сравни биты слева, затем справа. Если одинаковые, запиши 0, иначе 1.</p><p>Например, C XOR G = 01 XOR 10 = 11 = T.</p><p>Чтобы исправить ввод, нажми на позицию в слове, затем «Стереть».</p>')
+  return
+ }
+
+ if(page===21){stopDemo();paintChain(false)}
+ if(page===13)return lesson('<h3>Пробирка 03</h3><p>Достань полоску и введи четыре буквы слева направо. Это исходные буквы судоку. Здесь XOR не нужен.</p>')
+ if(page===17)return lesson('<h3>Где взять код?</h3><p>Открой замок тремя цифрами из жёлтых клеток. В коробке лежит карточка с четырьмя цифрами для письма.</p><p>Если замок не открылся, нажми «Назад» и проверь судоку. Твои цифры останутся на поле.</p>')
+ if(page===25||page===14){
+  if(h)return lesson('<h3>С чего начать?</h3><p>Посмотри на третью клетку третьей строки. В её столбце уже есть C и T, а в строке — G. Какая из четырёх букв осталась?</p>')
+  return lesson('<h3>ДНК-судоку</h3><p>В каждой строке, столбце и квадрате 2×2 поставь A, C, G и T по одному разу.</p><p>Чёрные буквы даны. Синие можно заменить или стереть. Нажми на клетку, затем на букву под полем.</p><p>Маленькие номера в жёлтых клетках показывают порядок цифр на замке. Под каждой кнопкой с буквой указана её цифра. Проверить код можно на самом замке.</p>')
+ }
+ if([1,2,3,4,8,9,21,22].includes(page)){
+ if(!h)return lesson('<h3>Перед первой буквой</h3><p>Когда слева ещё нет буквы, прибор берёт A и для входа, и для ответа. Это начальное значение памяти.</p>'+firstStep(t[0]||trialLetter)+example+memoryExample)
+ if(page===2)return lesson('<h3>Как читать цепочку</h3><p>Зелёная буква идёт первой, синяя — второй. Стрелки сходятся на нужной операции. Выбери результат внизу.</p><p>'+(step<2?'Первая буква совпадает на входе и в ответе, поэтому расчёт общий для двух правил.':'Для №1 и №3 берём соседа сверху, для №2 и №4 — снизу.')+'</p>'+example)
+ const tip='Попробуй сначала разделить сумму и XOR. Для этого нужны две буквы, у которых правый бит равен 1.'
+ return lesson('<h3>Подсказка</h3><p>'+tip+'</p>')
+ }
+ let a=page<10||page===20?(page===5?['Ответ прибора уже известен. Сравни все три буквы с каждой строкой.','Ищи строку, где написано '+model(3)+'.']:page===6||page===20?['Читай запись слева направо. Для каждой позиции вычисли XOR предыдущей и текущей букв записи. На границе троек продолжай с последней буквы предыдущей тройки.','Сначала применяем XOR ко всей записи. Затем ищем полученные тройки в словаре.']:['Введи три буквы в любом порядке. Симулятор покажет, что вернуло бы каждое правило. Если какие-то ответы повторяются, поменяй порядок. Заряд расходуется только при запуске.','Попробуй поставить A в конец.']):page<14?['Читай слева направо сначала верхний ряд, потом нижний. При смене цепи A меняется с T, C с G, затем вся полоса разворачивается.','Поменяй цепь. Полоса должна захватить две верхние детали и одну нижнюю.']:['Заполни поле без повторов.','Начни с третьей строки.'];dlg.innerHTML='<h2>'+(h?'Подсказка':'Как это работает')+'</h2><p>'+a[h]+'</p><button class=action onclick="dlg.close()">Понятно</button>';dlg.showModal()}
+const firstDNA='CCCAACCTGGCTGGCCAGTTG'
+let addressDNA,tripCount,storageId,entries,cursor,paper,expectedTrips,lastCorrect
+function loadManual(dna,id){
+ const key='dna-tubes:manual:'+(id===12?'02:':'')+dna
+ if(storageId===key)return
+ storageId=key
+ addressDNA=dna
+ expectedTrips=read(dna).match(/.../g)
+ tripCount=expectedTrips.length
+ entries=Array(tripCount).fill('')
+ cursor=0;paper=false;lastCorrect=-1
+ try{
+  const saved=JSON.parse(localStorage.getItem(storageId))
+  if(Array.isArray(saved?.entries)&&saved.entries.length===tripCount&&saved.entries.every(x=>typeof x==='string'&&/^[ACGT]{0,3}$/.test(x))&&Number.isInteger(saved.cursor)&&saved.cursor>=0&&saved.cursor<tripCount){
+   entries=saved.entries;cursor=saved.cursor
+  }
+ }catch{}
+}
+function saveEntries(){
+ try{localStorage.setItem(storageId,JSON.stringify({entries,cursor}))}catch{}
+}
+function lookup(seq){
+ if(seq.length!==3)return ''
+ return letters[v(seq[0])*16+v(seq[1])*4+v(seq[2])]??'?'
+}
+
+function statusOf(i){
+ return entries[i].length<3?'':entries[i]===expectedTrips[i]?'correct':'wrong'
+}
+function selectEntry(i){lastCorrect=-1;cursor=i;saveEntries()}
+function retryTrip(){entries[cursor]='';lastCorrect=-1;saveEntries()}
+function typeBase(c){
+ if(entries[cursor].length===3)return
+ lastCorrect=-1
+ entries[cursor]+=c
+ if(statusOf(cursor)==='correct'){
+   lastCorrect=cursor
+   for(let n=1;n<tripCount;n++){
+     const i=(lastCorrect+n)%tripCount
+     if(statusOf(i)!=='correct'){cursor=i;break}
+   }
+ }
+ saveEntries()
+}
+function eraseBase(){lastCorrect=-1;entries[cursor]=entries[cursor].slice(0,-1);saveEntries()}
+function checkAddress(){
+ if(entries.join('')!==read(addressDNA)){fail('Адрес не совпал. Нажми на букву слова, чтобы проверить её тройку.');return}
+ page=page===12?13:7
+}
+function resetEntries(){
+ lastCorrect=-1;entries.fill('');cursor=0;saveEntries();dlg.close();msg='';render()
+}
+function askClear(){
+ dlg.innerHTML='<h2>Очистить ввод этого образца?</h2><p>Остальные этапы останутся на месте.</p><button class="action" onclick="resetEntries()">Очистить</button><button class="wide" onclick="dlg.close()">Отмена</button>'
+ dlg.showModal()
+}
+function manualReader(){
+ const input=entries[cursor],start=cursor*3,base=addressDNA[start-1]||'A',symbol=lookup(input)
+ const state=statusOf(cursor)
+ const word=entries.map((seq,i)=>{
+   const ch=lookup(seq)
+   const status=statusOf(i)
+   const badge=status==='correct'?'✓':status==='wrong'?'×':''
+   return '<button class="'+status+'" aria-label="Позиция '+(i+1)+' · '+(ch||'пусто')+(status==='correct'?' верно':status==='wrong'?' ошибка':'')+'" aria-pressed="'+(i===cursor)+'" onclick="act(()=>selectEntry('+i+'))"><small>'+badge+(i+1)+'</small><b>'+(ch===' '?'␣':ch||'·')+'</b></button>'
+ }).join('')
+ const sample=paper?'<div class="paperLine">'+addressDNA.match(/.../g).map((part,i)=>'<code class="'+(i===cursor?'active':'')+'">'+part+'</code>').join(' ')+'</div>':''
+ const pos=Math.min(2,input.length)
+ const left=pos===0?base:paper?addressDNA[start+pos-1]:'№'+pos
+ const right=paper?addressDNA[start+pos]:'№'+(pos+1)
+ const guide=paper&&input.length<3?'<div class="bitGuide" aria-label="'+left+' XOR '+right+'">'+[...base+addressDNA.slice(start,start+3)].map((c,i)=>{
+   const active=i===pos||i===pos+1
+   const label=i===0?(cursor?'Слева из прошлой тройки':'Память'):'Буква '+i
+   return (i===pos+1?'<b>XOR</b>':'')+'<span class="'+(active?'operand':'')+'" title="'+label+'">'+c+'<small>'+bitsOf(c)+'</small></span>'
+ }).join('')+'</div>':''
+ const hint=input.length===3?(state==='correct'?'Эта буква уже на месте.':'Исправь ввод или набери тройку заново.'):pos===0?(cursor?'Возьми последнюю букву прошлой тройки и первую этой.':'№1 — первая буква тройки. Слева от неё A.'):'Номера указывают на буквы текущей тройки в записи.'
+ return '<div class="wordSlots">'+word+'</div><div class="paperHead"><b>Тройка '+(cursor+1)+' из '+tripCount+'</b>'+btn(paper?'Скрыть подсказку':'Подсказка','paper=!paper')+'</div>'+sample+
+ (guide||'<div class="inputGuide '+state+'">'+(input.length===3?(state==='correct'?'✓ Верно':symbol==='?'?'Нет такого знака':'× Неверная буква'):left+' XOR '+right+' = ?')+'</div>')+'<p class="manualHint">'+(guide?(pos?'Сравни биты двух выделенных букв.':cursor?'Слева — последняя буква прошлой тройки.':'Слева — A из памяти прибора.') :hint)+'</p>'+
+ '<div class="tripDraft" aria-live="polite">'+[0,1,2].map(i=>'<b class="'+(i===input.length?'nextBase':'')+'">'+(input[i]||'·')+'</b>').join('')+'<span>→</span><strong class="'+state+'">'+(symbol===' '?'␣':symbol||'…')+'</strong></div>'+
+ '<div class="basePad">'+line([...abc].map(c=>key(c+'<small>'+bitsOf(c)+'</small>',"typeBase('"+c+"')",false,input.length===3)).join(''))+'</div>'+
+ '<div class="paperHead"><button onclick="openDictionary()">Словарь</button>'+btn('⌫ Стереть','eraseBase()','',!input.length)+'</div>'
+}
+function dictionary(chars){
+ return '<div class="alphabet">'+chars.map(c=>{
+ const trip=letters.indexOf(c).toString(4).padStart(3,'0').replace(/[0-3]/g,n=>abc[n])
+ return '<div><code>'+trip+'</code> <b>'+(c===' '?'␣':c)+'</b></div>'
+ }).join('')+'</div>'
+}
+function openDictionary(){lesson('<h2>Полный словарь</h2><p>␣ означает пробел. Ё читается как Е.</p>'+dictionary([...letters]))}
+function render(){
+stopDemo()
+let n=page<10||[20,21,22].includes(page)?1:page<14||page===23||page===24?2:3,title='',desc='',body='',cta='',note='',night=!page||page===18||page===19
+function show(a,b,c,d='',e=''){title=a;desc=b;body=c;cta=d;note=e}
+let predictions=[0,1,2,3].map(i=>t[0]+second(i)+endings[i])
+switch(page){
+case 0:show('Даня, тебе<br>сообщение','В Collection поступила запись в ДНК. Дата отправки кажется невозможной.','<canvas width=900 height=650></canvas>',action('Открыть лабораторию →',go(8)),'Чтобы открыть коробку, найди три цифры. Начни с пробирки 01.');break
+
+
+case 8:
+show('Как прочитать адрес?', 'Адрес в ДНК записан по неизвестному правилу. Отправь прибору A, C и T в любом порядке. В ответ придут три буквы. <b>Запуск всего один.</b>',
+'<div class=lesson><h3>Откуда четыре правила?</h3><p>Прибор объединяет каждую букву с предыдущей. В начале обоих рядов в памяти стоит A (ноль).</p><p><b>Как объединяет?</b> Складывает или сравнивает биты (XOR).</p><p><b>Откуда берёт предыдущую?</b> Из твоей тройки (входа) или из своего ответа.</p></div>'+
+'<div class=rules><strong>Предыдущая</strong><strong>Сумма</strong><strong>XOR</strong><span>Из входа</span><b>№1</b><b>№3</b><span>Из ответа</span><b>№2</b><b>№4</b></div>'+
+'<p>Подбери порядок с <b>четырьмя разными ответами</b>. Тогда ответ прибора укажет на одно правило.</p>',
+action('Как считать ответы?',go(9)));break
+case 9:
+show('Два способа счёта','У каждой буквы есть число. Его можно записать и двумя цифрами — битами.',example,
+action('Посмотреть цепочку в движении',go(21)));break
+case 21:
+show('Как растёт ответ?','Синяя буква — текущая, зелёная — предыдущая. Нажми ▶ или листай стрелками.','<div id="reader"></div>',action('Собрать свою тройку →',go(1)));break
+case 2:{
+ const selected=step<2?second(workRule()):endings[step-2]
+ show(step<2?'Вторая буква':'Третья буква',step<2?'Первая '+t[0]+' уже на месте. Выбери вторую букву ответа.':(workRule()%2?'Теперь бери соседа из ответа.':'Бери обе буквы из входа.'),buildReader(),
+ selected?action(step===5?'Сравнить прогнозы':'Проверить букву','advance()'):'<div class="padSpace"></div>')
+ break}
+case 1:{
+ if(launched){show('Твоя тройка — '+t,'Прибор уже получил эти буквы.',tag('Отправлено')+line([...t].map(a=>'<span class=slot>'+a+'</span>').join('')),action('Посмотреть прогнозы',go(4)));break}
+ const k=t.length
+ show('Собери цепочку',k===3?'Первая буква уже известна. Осталось найти две.':'Нажми на '+['первую','вторую','последнюю'][k]+' букву внизу.',
+ '<div id="reader"><div class="ruleHead"><b>Твой опыт</b><small>'+k+' / 3</small></div>'+chainSVG(t,0,-2,'',k===1)+
+ '<div class="undo">'+(k?btn('↶ Убрать последнюю',"t=t.slice(0,-1)"):'')+'</div>'+
+ line([...'ACT'].map(a=>key(a,"t+='"+a+"'",false,t.includes(a))).join(''))+'</div>',
+ k===3?action('Рассчитать прогнозы','beginForecast()'):'<div class="padSpace"></div>')
+ break}
+case 4:{
+ const unique=new Set(predictions).size,ok=unique===4
+ const rows=predictions.map((a,i)=>{
+   const matches=predictions.map((b,j)=>a===b&&j!==i?j+1:0).filter(Boolean)
+   return '<div class="forecast '+(matches.length?'repeat':'')+'">'+ruleName(i)+(matches.length?'<small>= №'+matches[0]+'</small>':'')+'<code>'+a+'</code></div>'
+ }).join('')
+ const dupe=predictions.find((a,i)=>predictions.indexOf(a)!==i)
+ show(ok?'Все ответы разные':'Есть одинаковые ответы',ok?'Для '+t+' каждое правило даёт свой ответ. Когда прибор ответит, ты сможешь найти единственную подходящую строку.':'Если на '+t+' прибор ответит '+dupe+', подойдут сразу два правила — '+(predictions.indexOf(dupe)+1)+' и '+(predictions.lastIndexOf(dupe)+1)+'. Попробуй другой порядок.',
+ tag('Прогнозы для '+t)+rows+'<button class=wide onclick="explain()">Как получились ответы?</button>',
+ ok?action(launched?'Посмотреть ответ прибора':'Отправить '+t+' в прибор',"launched=true;page=5"):action('Собрать другую тройку',"t='';page=1"),
+ launched?'Ответ сохранён.':ok?'Пока это прогнозы. Теперь можно потратить единственный заряд.':'Это была проба. Заряд остался цел.');break}
+case 5:
+show('Какое правило сработало?','Ты отправил '+t+'. Прибор вернул три буквы. Найди их среди прогнозов.',
+ '<div class=flow>Ответ прибора <b class=answer>'+model(3)+'</b></div><div class=instruction>Нажми на совпавшую строку ↓</div>'+
+ predictions.map((a,i)=>btn(ruleName(i)+'<code>'+a+'</code>',i===3?go(6):"fail('Правило "+(i+1)+" дало бы "+a+", а прибор ответил "+model(3)+". Сравни все три буквы.')",'track')).join(''));break
+case 6:
+ show('Правило №4 найдено','Достань записку из пробирки 01. На ней семь троек. Из каждой тебе нужно получить одну букву адреса.',
+ '<div class="lesson"><h3>Как читать по правилу №4</h3><p>Для каждой буквы на бумаге вычисли XOR с её левым соседом. В самом начале слева стоит A.</p></div>'+
+ tag('Учебный пример · C A C')+'<div class="firstRead">'+['A XOR C','C XOR A','A XOR C'].map(expr=>'<div><code>'+expr+'</code><span>↓</span><b>C</b></div>').join('')+'</div>'+
+ '<p class="manualExample">Вводишь <b>CCC</b> → словарь даёт <b>У</b>.</p><button class="wide" onclick="openDictionary()">Открыть словарь</button>',
+ action('Расшифровать самому',go(20)),'На стыке троек бери последнюю букву с бумаги. Память не обнуляется.');break
+case 12:case 20:{
+ loadManual(page===12?cardCode:firstDNA,page)
+ el.style.setProperty('--tripColumns',Math.min(7,tripCount))
+ const ready=entries.every((_,i)=>statusOf(i)==='correct')
+ const state=statusOf(cursor)
+ const feedback=lastCorrect>=0?'✓ '+entries[lastCorrect]+' → '+(lookup(entries[lastCorrect])===' '?'пробел':lookup(entries[lastCorrect]))+'. Теперь тройка '+(cursor+1)+' из '+tripCount+'.':'XOR · разные биты дают 1, одинаковые — 0.'
+ show('Расшифруй адрес','Правило №4. Вводи результат XOR. После верного знака откроется следующая тройка.',manualReader(),
+ ready?action('Открыть адрес →','checkAddress()'):state==='wrong'?btn('Набрать тройку заново','retryTrip()','action retry'):state==='correct'?action('К незавершённой тройке','selectEntry(entries.findIndex((_,i)=>statusOf(i)!==&quot;correct&quot;))'):'<div role="status" class="manualTip '+(lastCorrect>=0?'success':'')+'">'+feedback+'</div>')
+ break}
+case 7:show('Адрес прочитан','У принтера найди пробирку 02 с синей полосой.','<div class=big>'+decode(firstDNA)+'</div>',action('Нашёл пробирку 02 →',go(23)));break
+case 13:{
+ const full=seedInput.length===4
+ show('Адрес прочитан','Найди пробирку 03 по этому адресу. Введи четыре буквы с вкладыша, чтобы открыть судоку.',
+ '<div class=big>'+decode(dna02)+'</div>'+tag('Четыре буквы из пробирки 03')+line([...seedInput.padEnd(4,'·')].map(c=>'<span class=slot>'+c+'</span>').join(''))+
+ btn('← Стереть букву','seedInput=seedInput.slice(0,-1)','wide',!seedInput)+line([...abc].map(a=>key(a,"seedInput+='"+a+"'",false,full)).join('')),
+ btn('Открыть судоку →',"if(seedInput===seed){step=0;page=25}else fail('Проверь порядок букв на полоске из пробирки 03.')",'action',!full))
+ break}
+case 23:
+ show('Разорванная ДНК','Достань из пробирки 02 шесть бумажных карточек. На стыке соседних карточек повторяются две буквы.',
+ tag('Пример · две части одной записи')+
+ '<div class="overExample '+(demoJoined?'merged':'')+'"><div>ACG<b>TT</b></div><div><b>TT</b>GCA</div></div>'+
+ '<p class="overExplain">'+(demoJoined?'Получилось <b>ACGTTGCA</b>. Общие TT записываем один раз.':'Первая часть заканчивается на <b>TT</b>. Вторая начинается с тех же <b>TT</b>.')+'</p>'+
+ (demoJoined?btn('↻ Повторить пример','demoJoined=false','wide'):''),
+ demoJoined?action('К бумажным карточкам →',go(11)):action('Совместить две части','demoJoined=true'));break
+case 11:
+ show('Собери цепочку из карточек','Поверни все шесть карточек стрелками вправо. Найди порядок, при котором совпадут все пять стыков.',
+ '<div class="lesson"><h3>Как записать результат</h3><p>Первую карточку перепиши целиком. На каждой следующей пропусти первые две буквы.</p></div>'+
+ '<div class="sheetSample"><code>ACGTT</code> → <code><s>TT</s>GCA</code> → <code>ACGTTGCA</code></div>'+
+ tag('Проверка длины')+'<p>Должно получиться <b>'+dna02.length+' букв</b>. Используй каждую карточку один раз.</p>',
+ action('Ввести собранную цепочку',go(10)),'Если подходят две карточки, посмотри на их концы. Хватит ли деталей, чтобы продолжить?');break
+case 10:{
+ const full=cardCode.length===dna02.length
+ show('Введи цепочку','Введи буквы с собранных карточек. Общие буквы каждого стыка учитывай один раз.',
+ tag('Введено · '+cardCode.length+' из '+dna02.length)+
+ '<div class="chainEdit">'+cardCode.padEnd(dna02.length,'·').match(/.../g).map((part,i)=>'<code class="'+(Math.floor(cardCode.length/3)===i?'here':'')+'">'+part+'</code>').join('')+'</div>'+
+ line([...abc].map(c=>key(c,"cardCode+='"+c+"'",false,full)).join(''))+
+ btn('⌫ Стереть последнюю букву','cardCode=cardCode.slice(0,-1)','wide',!cardCode.length),
+ full?action('Проверить цепочку',"if(cardCode===dna02)page=12;else fail('Цепочка не совпала. Проверь порядок карточек и стыки, затем исправь запись.')"):'',
+ 'Пробелы отделяют тройки для чтения. Границы бумажных карточек могут быть в других местах.');break}
+
+case 25:
+ show('ДНК-судоку','В каждой строке, каждом столбце и квадрате 2×2 должны быть A, C, G и T по одному разу.',
+ tag('Пример · как получить код')+'<div class=sdSample><b><em>T</em></b><b><em>A</em></b><b><em>C</em></b></div><p>Если в жёлтых клетках стоят T, A и C, а на кнопках под ними — 9, 1 и 3, то код замка — <b>913</b>.</p><p>Четыре буквы из пробирки уже на поле. Ищи жёлтые клетки с номерами 1, 2 и 3. Игра переведёт твои буквы в цифры в этом порядке.</p>',
+ action(moves.length?'Продолжить судоку →':'Открыть поле →',go(14)),'Код проверит сам замок. В коробке лежит ключ к письму.');break
+case 14:{
+ const code=lockCells.map(i=>board[i])
+ show('ДНК-судоку','В строке, столбце и квадрате 2×2 — A, C, G и T без повторов. Нажми на клетку, затем на букву.',
+ '<div class=sdCode aria-live="polite"><span>Код на замке</span>'+code.map(x=>'<b>'+(x==='.'?'–':lockDigits[x])+'</b>').join('')+'</div>'+
+ sudokuGrid()+'<div class=sdKeys>'+[...abc].map(d=>btn(d+'<small>→ '+lockDigits[d]+'</small>',"placeBase('"+d+"')")).join('')+'</div>'+
+ '<div class=sdTools>'+btn('↶ Отменить','undoBase()','',!moves.length)+btn('Стереть',"placeBase('.')",'',board[focusCell]==='.')+btn('Подсказка','help(1)')+'</div>',
+ code.includes('.')?'<div class="sdPrompt">Заполни три жёлтые клетки для замка.</div>':action('Я открыл коробку →',"pin='';page=17"));break}
+case 17:{
+ show('Код из коробки','Введи четыре цифры с карточки внутри коробки, чтобы прочитать письмо.',
+ '<div class=sdPin aria-live="polite">'+Array.from({length:4},(_,i)=>'<b class="'+(pin.length===i?'next':'')+'">'+(pin[i]||'')+'</b>').join('')+'</div>'+
+ '<div class=pinKeys>'+[...'123456789'].map(pinKey).join('')+'<span></span>'+pinKey('0')+btn('Стереть','pin=pin.slice(0,-1)','',!pin)+'</div>',
+ btn('Открыть письмо →','openLetter()','action',pin.length!==4));break}
+case 18:{const [name,year]=['AAAACAAAC','ATCCTGGAC','ATTTTTCCG','GGTCAGACG'].map(decode).join('').trim().split(' ');show('Это ты, Даня.','Отправитель и получатель совпадают.','<div style="padding:6%">'+tag('Отправитель')+'<div class=big>'+name+'</div><code>Получено　24.12.2026<br>Отправлено　24.12.'+year+'</code></div>',action('Читать письмо →',go(19)),'Между вами ровно тридцать лет.');break}
+case 19:show('С наступающим, Даня!','Желаю тебе интересных открытий, классных путешествий и побольше времени на то, что ты любишь.','<canvas width=900 height=650></canvas>',action('Вернуться к отправителю',go(18)),'Твой Тайный Санта')
+}
+el.dataset.step=page;el.className=night?'night':''
+el.innerHTML='<header>'+(trail.length?'<button class=back onclick="back()">← Назад</button>':'')+'<strong>'+(night?(page?'DNA':'DNA　 /　 COLLECTION'):'ОБРАЗЕЦ 0'+n)+'</strong>'+(night?'<code>24.12.2026</code>':'<div class=meter>'+[1,2,3].map(i=>'<i class="'+(i<=n?'done':'')+'"></i>').join('')+'</div><button onclick="help(0)">Справка</button>')+'</header><h1>'+title+'</h1><p>'+desc+'</p><section>'+body+'</section><div aria-live=polite>'+(msg?'<p class=error>'+msg+'</p>':note?'<div class=note><strong>'+(page===19?'':'VERA')+'</strong>'+note+'</div>':'')+'</div>'+cta+(night?'':'<footer><small>DNA / LOST PROTOCOL</small><button onclick="help(1)">Подсказка ↗</button></footer>')
+if(page===20||page===12){
+ el.querySelector('footer small').outerHTML='<button onclick="askClear()">Очистить ввод</button>'
+ el.querySelector('footer button:last-child').textContent='Как выбрать пару?'
+}
+
+
+if(page===14)el.querySelector('footer').remove()
+if(page===21)paintChain(true)
+if(document.querySelector('canvas'))draw(document.querySelector('canvas'))
+}
+function toggle(a,i){if(a.includes(i))a.splice(a.indexOf(i),1);else{if(a.length===2)a.shift();a.push(i)}}
+
+const fragments02=["AAGT","CCCT","GTTAG","CTCA","CTAA","CACC"]
+function assemble02(parts,seq=''){
+ if(!parts.length)return seq
+ for(const part of parts){
+  if(seq&&!part.startsWith(seq.slice(-2)))continue
+  const result=assemble02(parts.filter(p=>p!==part),seq?seq+part.slice(2):part)
+  if(result)return result
+ }
+}
+const dna02=assemble02(fragments02)
+
+const given='......C..G..C.T.',seed=given.replaceAll('.','')
+let seedInput=''
+const lockCells=[4,11,13],lockDigits={A:1,C:3,G:7,T:9},letterCode='4826'
+let board=[...given],focusCell=10,moves=[],pin=''
+function pinKey(d){return btn(d,"pin+='"+d+"'",'',pin.length>=4)}
+function openLetter(){
+ if(pin===letterCode){page=18;pin=''}
+ else{pin='';fail('Код не подошёл. Сверь четыре цифры с карточкой в коробке.')}
+}
+function placeBase(d){
+ if(given[focusCell]!=='.'||board[focusCell]===d)return
+ moves.push([focusCell,board[focusCell]])
+ board[focusCell]=d
+}
+function undoBase(){
+ if(!moves.length)return
+ const [i,old]=moves.pop()
+ focusCell=i;board[i]=old
+}
+function sudokuGrid(){
+ const row=i=>Math.floor(i/4),col=i=>i%4,box=i=>Math.floor(row(i)/2)*2+Math.floor(col(i)/2)
+ return '<div class=sdGrid>'+board.map((d,i)=>{
+  const selected=i===focusCell,mark=lockCells.indexOf(i)+1
+  const near=row(i)===row(focusCell)||col(i)===col(focusCell)||box(i)===box(focusCell)
+  const cls=(near?'near ':'')+(mark?'marked ':'')+(selected?'current':'')
+  if(given[i]!=='.')return '<span class="'+cls+'">'+d+'</span>'
+  const label='Строка '+(row(i)+1)+', столбец '+(col(i)+1)+(mark?', цифра замка '+mark:'')+', '+(d==='.'?'пусто':d)
+  return btn((mark?'<i>'+mark+'</i>':'')+(d==='.'?'':d),'focusCell='+i,cls).replace('<button','<button aria-label="'+label+'" aria-pressed="'+selected+'"')
+ }).join('')+'</div>'
+}
+
+function draw(canvas){
+let c=canvas.getContext('2d'),motion=!matchMedia('(prefers-reduced-motion: reduce)').matches
+function frame(time){
+if(!canvas.isConnected)return
+c.clearRect(0,0,900,650);c.save();c.translate(450,325);c.rotate(-.43)
+let points=[]
+for(let i=-76;i<=76;i++){
+let a=i*.098+time*.00024,x=i*8,y=160*Math.sin(a),z=Math.cos(a)
+if(i%3===0){c.strokeStyle='#7798bb88';c.lineWidth=4;c.beginPath();c.moveTo(x,y);c.lineTo(x,-y);c.stroke()}
+for(let d of [-1,1])if(!(d===1&&Math.abs(i)<3&&page===0))points.push([x,y*d,z*d,d===1&&Math.abs(i)<14])
+}
+for(let [x,y,z,gold] of points.sort((a,b)=>a[2]-b[2])){
+let r=12+z*4,h=c.createRadialGradient(x-r*.35,y-r*.4,0,x,y,r);h.addColorStop(0,gold?'#fff5cd':'#edffff');h.addColorStop(.52,gold?'#ffbf57':'#7ebaff');h.addColorStop(1,gold?'#a45621':'#285893');c.globalAlpha=.68+z*.32;c.fillStyle=h;c.beginPath();c.arc(x,y,r,0,7);c.fill()}
+c.restore();if(motion)requestAnimationFrame(frame)}
+frame(0)}
+render()</script></html>
+
