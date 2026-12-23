@@ -367,6 +367,8 @@ main[data-step="14"] .action{margin:0;min-height:46px}
 .sdKeys button{padding:5px}
 .tgHelp{margin:10px 0;padding-top:10px;border-top:1px solid var(--line);font-size:15px;line-height:1.45}
 .tgHelp a{color:var(--blue);font-weight:700;white-space:nowrap;text-underline-offset:3px}
+.printerHint summary{color:var(--blue);font-weight:600;cursor:pointer;padding:12px 0}
+.printerHint:not([open]) summary::after{content:" · Открыть"}
 </style><main></main><dialog></dialog><script>
 const el=document.querySelector('main'),dlg=document.querySelector('dialog'),abc='ACGT',letters=' АБВГДЕЖЗИЙКЛМНОПРСТУФХЦЧШЩЪЫЬЭЮЯ0123456789',v=x=>abc.indexOf(x),xor=(a,b)=>abc[v(a)^v(b)],read=s=>[...s].map((c,i)=>xor(c,s[i-1]||'A')).join(''),decode=s=>read(s).match(/.../g).map(([a,b,c])=>letters[v(a)*16+v(b)*4+v(c)]).join('')
 let page=0,t='',sum='',bit='',src='',cardCode='',demoJoined=false,msg=''
@@ -532,6 +534,12 @@ function help(h){
  if(h)dlg.querySelector('button.action').insertAdjacentHTML('beforebegin',telegramHint)
 }
 function showHelp(h){
+ if(page===7){
+  if(!h)return lesson('<h3>Пробирка 02</h3><p>Ищи пробирку с синей полосой. Если не можешь её найти, открой «Подсказку» внизу экрана.</p>')
+  return lesson('<h3>Где искать пробирку 02?</h3>'+
+   '<p><b>Подсказка 1 из 2</b><br>Тебе нужен принтер возле кабинета Артёма.</p>'+
+   '<details class="printerHint"><summary>Подсказка 2 из 2</summary><p>Пробирка в шкафу над принтером.</p></details>')
+ }
  if([10,11,23].includes(page)){
   const rule='Последние две буквы одной карточки должны совпасть с первыми двумя другой. При записи вторую копию этих двух букв пропускай. Например, ACG и CGT дают ACGT.'
   const tip='Найди карточку, к началу которой нельзя приставить ни одну другую. Если видишь два продолжения, проверь, куда ведёт каждое.'
