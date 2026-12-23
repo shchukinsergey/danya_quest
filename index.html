@@ -428,7 +428,7 @@ function back(){
   page=last.page;step=last.step
 
   if(!launched&&[1,4].includes(page))t=last.t
-  msg='';render();scrollTo(0,last.offset)
+  msg='';render();scrollTo(0,last.offset);saveProgress()
 }
 function act(fn){
   msg=''
@@ -442,6 +442,7 @@ function act(fn){
   }
   render()
   if(moved)scrollTo(0,0)
+  saveProgress()
 }
 function explain(){
  const bits=c=>v(c).toString(2).padStart(2,'0')
@@ -516,6 +517,7 @@ function paintChain(animate){
  '<div class=formula aria-live="polite"><span style="color:'+teal+'">'+b+'</span> '+op+' <span style="color:'+blue+'">'+a+'</span> = '+ans+'<div>'+enc(b)+' '+op+' '+enc(a)+' = '+number+(plus&&number>=4?' → '+(number-4):'')+'</div></div><p class=reason>'+reason+'</p>'+
  '<div class=row><button data-control="prev" aria-label="Предыдущий шаг" onclick="demoChange(&quot;pos&quot;,demo.pos-1)" '+(!pos?'disabled':'')+'>←</button><button data-control="play" onclick="playChain()">'+(playing?'Ⅱ Пауза':pos===2?'↻ Сначала':'▶ Пуск')+'</button><button data-control="next" aria-label="Следующий шаг" onclick="demoChange(&quot;pos&quot;,demo.pos+1)" '+(pos===2?'disabled':'')+'> '+(pos+1)+'/3 →</button></div>'
  if(old)root.querySelector('[data-control="'+old+'"]')?.focus({preventScroll:true})
+ saveProgress()
  if(playing)demo.timer=setTimeout(()=>{
    if(demo.pos===2){stopDemo();paintChain(false)}
    else {demo.pos++;paintChain(true)}
@@ -820,5 +822,49 @@ for(let [x,y,z,gold] of points.sort((a,b)=>a[2]-b[2])){
 let r=12+z*4,h=c.createRadialGradient(x-r*.35,y-r*.4,0,x,y,r);h.addColorStop(0,gold?'#fff5cd':'#edffff');h.addColorStop(.52,gold?'#ffbf57':'#7ebaff');h.addColorStop(1,gold?'#a45621':'#285893');c.globalAlpha=.68+z*.32;c.fillStyle=h;c.beginPath();c.arc(x,y,r,0,7);c.fill()}
 c.restore();if(motion)requestAnimationFrame(frame)}
 frame(0)}
-render()</script></html>
+// The two address worksheets already store their letters independently.
+const progressKey='dna-tubes:progress:v1'
+function saveProgress(){
+ const state={page,step,t,sum,bit,endings,draftFor,launched,cardCode,demoJoined,
+  seedInput,board,focusCell,moves,pin,trail,offset:scrollY,
+  example:{input:demo.input,rule:demo.rule,pos:demo.pos},
+  worksheet:storageId,showPaper:!!paper}
+ try{localStorage.setItem(progressKey,JSON.stringify(state))}catch{}
+}
+function restoreProgress(){
+ try{
+  const s=JSON.parse(localStorage.getItem(progressKey))
+  if(!s)return
+  const allowed=[0,1,2,4,5,6,7,8,9,10,11,12,13,14,17,18,19,20,21,23,25]
+  const index=(x,n)=>Number.isInteger(x)&&x>=0&&x<n
+  const dna=(x,n)=>typeof x==='string'&&x.length<=n&&/^[ACGT]*$/.test(x)
+  const checkpointOK=x=>allowed.includes(x.page)&&index(x.step,6)&&dna(x.t,3)&&Number.isFinite(x.offset)
+  const editable=i=>index(i,16)&&given[i]==='.'
+  const tile=x=>x==='.'||(typeof x==='string'&&x.length===1&&abc.includes(x))
+  if(!checkpointOK(s)||!Array.isArray(s.trail)||!s.trail.every(checkpointOK)||
+    !dna(s.sum,1)||!dna(s.bit,1)||!dna(s.draftFor,3)||
+    !Array.isArray(s.endings)||s.endings.length!==4||!s.endings.every(x=>dna(x,1))||
+    !dna(s.cardCode,dna02.length)||(s.page===12&&s.cardCode!==dna02)||
+    !dna(s.seedInput,4)||typeof s.pin!=='string'||!/^\d{0,4}$/.test(s.pin)||
+    !editable(s.focusCell)||!Array.isArray(s.board)||s.board.length!==16||
+    !s.board.every((x,i)=>editable(i)?tile(x):x===given[i])||
+    !Array.isArray(s.moves)||!s.moves.every(m=>Array.isArray(m)&&editable(m[0])&&tile(m[1]))||
+    !['ACT','CCA'].includes(s.example.input)||!index(s.example.rule,4)||!index(s.example.pos,3))return
+  ;({page,step,t,sum,bit,endings,draftFor,launched,cardCode,demoJoined,seedInput,board,focusCell,moves,pin}=s)
+  for(const item of s.trail)trail.push(item)
+  demo.input=s.example.input;demo.rule=s.example.rule;demo.pos=s.example.pos
+  if(page===20||page===12){
+   loadManual(page===20?firstDNA:cardCode,page)
+   paper=s.worksheet===storageId&&s.showPaper===true
+  }
+  return s.offset
+ }catch{return 0}
+}
+if('scrollRestoration' in history)history.scrollRestoration='manual'
+const resumeOffset=restoreProgress()
+render()
+scrollTo(0,resumeOffset||0)
+window.addEventListener('pagehide',saveProgress)
+document.addEventListener('visibilitychange',()=>{if(document.hidden)saveProgress()})
+</script></html>
 
