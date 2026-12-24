@@ -882,5 +882,61 @@ render()
 scrollTo(0,resumeOffset||0)
 window.addEventListener('pagehide',saveProgress)
 document.addEventListener('visibilitychange',()=>{if(document.hidden)saveProgress()})
-</script></html>
+</script>
+<script>
+// Reporting is isolated from the game's local save and never changes it.
+;(()=>{
+ if(!location.protocol.startsWith('http')||!window.fetch)return
+ const key='dna-stage-session-v1'
+ let id,seen
+ try{
+  id=localStorage.getItem(key)
+  if(id==='off')return
+  seen=localStorage.getItem(key+'-seen')
+  if(!/^[a-f0-9]{32}$/.test(id||'')){
+   id=Array.from(crypto.getRandomValues(new Uint8Array(16)),b=>b.toString(16).padStart(2,'0')).join('')
+   localStorage.setItem(key,id)
+  }
+ }catch{return}
+ const order=[8,9,21,1,2,4,5,20,7,23,11,10,12,13,25,14,17,18,19]
+ let last='',busy=false,off=false
+ function current(){
+  const stage=order.indexOf(page===6?20:page)
+  if(stage<0)return ''
+  let count=0
+  if(page===1)count=t.length
+  if(page===2)count=step
+  if(page===10)count=cardCode.length
+  if(page===12||page===20)count=entries.filter((_,i)=>statusOf(i)==='correct').length
+  if(page===14)count=board.filter((x,i)=>given[i]==='.'&&x!=='.').length
+  return JSON.stringify({id,stage,count})
+ }
+ async function report(){
+  if(off||busy||document.hidden)return
+  const body=current()
+  if(!body||body===last)return
+  busy=true
+  const controller=new AbortController()
+  const timer=setTimeout(()=>controller.abort(),6000)
+  try{
+   const r=await fetch('/api/stage',{method:'POST',headers:{'Content-Type':'application/json'},body,signal:controller.signal,keepalive:true})
+   if(r.ok)last=body
+  }catch{}finally{busy=false;clearTimeout(timer)}
+  if(current()!==body)report()
+ }
+ const banner=document.createElement('div')
+ banner.style.cssText='max-width:480px;margin:auto;padding:8px 14px;background:#dce7ff;color:#152d51;font:14px/1.35 Segoe UI,Arial'
+ banner.innerHTML='Организатор видит этап и число выполненных шагов. Ответы остаются на телефоне.<div style="display:flex;justify-content:space-between"><button>Понятно</button><button>Не делиться</button></div>'
+ const [ok,stop]=banner.querySelectorAll('button')
+ ok.onclick=()=>{banner.remove();try{localStorage.setItem(key+'-seen','1')}catch{};report()}
+ stop.onclick=()=>{off=true;banner.remove();try{localStorage.setItem(key,'off')}catch{}}
+ if(!seen)el.before(banner)
+ new MutationObserver(report).observe(el,{childList:true})
+ window.addEventListener('online',report)
+ document.addEventListener('visibilitychange',report)
+ setInterval(report,15000)
+ setTimeout(report,seen?0:5000)
+})()
+</script>
+</html>
 

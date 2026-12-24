@@ -1,0 +1,99 @@
+<!doctype html>
+<html lang="ru"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>DNA · Ход игры</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f4f5ef;color:#142532;font:16px/1.45 'Segoe UI',Arial,sans-serif}
+main{width:min(100%,560px);margin:auto;padding:28px 20px}
+header,.row{display:flex;align-items:center;justify-content:space-between;gap:12px}
+header{border-bottom:1px solid #c8d0cf;padding-bottom:14px}
+b,small{font:bold 13px Consolas,monospace;letter-spacing:.03em;color:#2050ce}
+button,select,input{font:inherit;border:1px solid #bbc6d0;border-radius:10px;padding:10px;background:white;color:inherit;max-width:100%}
+button{color:#2047be;cursor:pointer;font-weight:600}input{width:100%;margin:12px 0}
+h1{font-size:32px;letter-spacing:-.04em;margin:26px 0 6px}
+h2{font-size:24px;line-height:1.25;margin:14px 0}
+p{margin:8px 0 14px}#status,footer{font-size:14px;color:#516174}
+article{background:#10263a;color:white;border-radius:18px;margin:20px 0;padding:22px}
+article small{color:#99dbce}article p{color:#cfdaea}
+progress{width:100%;accent-color:#58d4ad;height:12px}
+ol{list-style:none;padding:0}
+li{display:flex;align-items:center;gap:12px;padding:12px 0;border-bottom:1px solid #d6dcda;color:#68757c}
+li span{border-radius:100%;display:grid;place-items:center;width:30px;height:30px;background:#e1e6e5}
+.done{color:#13594c}.done span{background:#d0ede6}.now{font-weight:bold;color:#2047be}.now span{background:#2047be;color:white}
+[hidden]{display:none!important}
+</style>
+<main><header><b>DNA　 /　 ОРГАНИЗАТОР</b><button id="leave" hidden>Выйти</button></header>
+<h1>Ход игры</h1>
+<form hidden><label>Ключ организатора<input type=password required autocomplete="off"></label><button>Открыть панель</button></form>
+<p id="status" role=status></p>
+<div id="empty" hidden><h2>Пока нет данных</h2>Этап появится, когда игрок откроет обновлённую игру и начнёт или продолжит квест.</div>
+<div id="view" hidden>
+<select aria-label="Выбрать игру" hidden></select>
+<article><div class=row><small id="sample"></small><small id="code"></small></div>
+<h2 id="stage"></h2><progress hidden></progress><p id="count"></p>
+<div id="changed"></div></article>
+<strong>Достигнутые этапы</strong><ol></ol>
+<footer>Если игрок вернулся назад, список сохраняет достигнутые этапы. Время меняется при смене этапа или счётчика. Каждому браузеру соответствует отдельная игра.</footer>
+</div></main>
+<script>
+const $=s=>document.querySelector(s)
+const labels=['Читает условия','Изучает сумму и XOR','Смотрит пример','Собирает тройку','Считает прогнозы','Сравнивает прогнозы','Выбирает правило','Расшифровывает первый адрес','Открыт адрес «Принтер»','Изучает стыки','Собирает карточки','Вводит цепочку','Расшифровывает второй адрес','Открыт адрес «Щукин»','Изучает судоку','Решает судоку','Вводит код из коробки','Код принят','Открыто финальное письмо']
+const meters={3:[3,'Выбрано букв'],4:[6,'Проверено расчётов'],7:[7,'Расшифровано букв'],11:[15,'Введено букв'],12:[5,'Расшифровано букв'],15:[12,'Заполнено клеток']}
+const steps=[[0,'Начало игры'],[7,'Правило найдено'],[8,'Первый адрес прочитан'],[12,'Цепочка принята'],[13,'Второй адрес прочитан'],[14,'Исходные буквы приняты'],[16,'Переход к коду из коробки'],[17,'Код из коробки принят'],[18,'Письмо открыто']]
+let token=location.hash.slice(1),rows=[],busy=false
+history.replaceState(null,'','/monitor')
+try{token=token||sessionStorage.getItem('access')}catch{}
+function logout(){
+ token='';rows=[];$('#view').hidden=$('#empty').hidden=$('#leave').hidden=true
+ $('form').hidden=false;$('#status').textContent=''
+ try{sessionStorage.removeItem('access')}catch{}
+}
+function draw(){
+ const r=rows.find(x=>x.code===$('select').value)||rows[0]
+ if(!r)return
+ $('#sample').textContent=r.stage<9?'ОБРАЗЕЦ 01':r.stage<14?'ОБРАЗЕЦ 02':r.stage<17?'ОБРАЗЕЦ 03':'ФИНАЛ'
+ $('#code').textContent='№ '+r.code
+ $('#stage').textContent=labels[r.stage]
+ const m=meters[r.stage]
+ $('progress').hidden=!m
+ if(m){$('progress').max=m[0];$('progress').value=r.count}
+ $('#count').textContent=m?m[1]+' '+r.count+' из '+m[0]:''
+ $('#changed').textContent='Изменение · '+new Date(r.time).toLocaleString('ru-RU')
+ $('ol').replaceChildren(...steps.map(([n,text],i)=>{
+  const li=document.createElement('li'),icon=document.createElement('span')
+  li.className=n>r.furthest?'':(steps[i+1]?.[0]>r.furthest?'now':'done')
+  icon.textContent=li.className==='done'?'✓':i+1
+  li.append(icon,text);return li
+ }))
+}
+async function refresh(){
+ if(busy||!token)return
+ busy=true
+ const key=token
+ try{
+  const response=await fetch('/api/progress',{headers:{Authorization:'Bearer '+key},cache:'no-store',signal:AbortSignal.timeout(8000)})
+  if(key!==token)return
+  if(response.status===401){logout();$('#status').textContent='Проверь ключ организатора.';return}
+  if(!response.ok)throw Error()
+  const data=await response.json()
+  if(key!==token)return
+  rows=data.sort((a,b)=>b.time-a.time)
+  try{sessionStorage.setItem('access',key)}catch{}
+  $('form').hidden=true;$('#leave').hidden=false
+  $('#empty').hidden=!!rows.length;$('#view').hidden=!rows.length
+  const select=$('select'),previous=select.value
+  select.hidden=rows.length<2
+  if([...select.options].map(x=>x.value).join()!==rows.map(x=>x.code).join()){
+   select.replaceChildren(...rows.map(x=>new Option('Игра '+x.code,x.code)))
+   if(rows.some(x=>x.code===previous))select.value=previous
+  }
+  draw()
+  $('#status').textContent='Проверено в '+new Date().toLocaleTimeString('ru-RU')+' · каждые 5 сек.'
+ }catch{if(key===token)$('#status').textContent='Нет связи. Повторяю запрос…'}
+ finally{busy=false}
+}
+$('form').onsubmit=e=>{e.preventDefault();token=$('input').value.trim();$('input').value='';refresh()}
+$('select').onchange=draw;$('#leave').onclick=logout
+if(token)refresh();else logout()
+setInterval(()=>{if(!document.hidden)refresh()},5000)
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)refresh()})
+</script></html>
