@@ -529,11 +529,15 @@ function paintChain(animate){
 }
 document.addEventListener('visibilitychange',()=>{if(document.hidden&&demo.playing){stopDemo();paintChain(false)}})
 const telegramHint='<p class="tgHelp">Если совсем не получается, пиши в ТГ <a href="https://t.me/hauskiper" target="_blank" rel="noopener noreferrer">@hauskiper</a></p>'
+let addSharingControls=null
 function help(h){
  showHelp(h)
+ if(!h&&addSharingControls)addSharingControls()
  if(h)dlg.querySelector('button.action').insertAdjacentHTML('beforebegin',telegramHint)
 }
 function showHelp(h){
+ if(page===0)return lesson('<h3>Как начать?</h3><p>Возьми пробирку 01 и нажми «Открыть лабораторию». Игра сохраняется в этом браузере.</p>')
+ if(page===18||page===19)return lesson('<h3>Финал</h3><p>Письмо открыто. Чтобы вернуться к нему позже, открой сайт в этом же браузере.</p>')
  if(page===7){
   if(!h)return lesson('<h3>Пробирка 02</h3><p>Ищи пробирку с синей полосой. Если не можешь её найти, открой «Подсказку» внизу экрана.</p>')
   return lesson('<h3>Где искать пробирку 02?</h3>'+
@@ -775,6 +779,13 @@ if(page===20||page===12){
 
 
 if((page===12||page===20)&&paper)el.querySelector('section').insertAdjacentHTML('beforeend',telegramHint)
+if(night){
+ const link=document.createElement('button')
+ link.className='wide'
+ link.textContent='Справка'
+ link.onclick=()=>help(0)
+ el.append(link)
+}
 if(page===14)el.querySelector('footer').remove()
 if(page===21)paintChain(true)
 if(document.querySelector('canvas'))draw(document.querySelector('canvas'))
@@ -888,18 +899,23 @@ document.addEventListener('visibilitychange',()=>{if(document.hidden)saveProgres
 ;(()=>{
  if(!location.protocol.startsWith('http')||!window.fetch)return
  const key='dna-stage-session-v1'
- let id,seen
- try{
-  id=localStorage.getItem(key)
-  if(id==='off')return
-  seen=localStorage.getItem(key+'-seen')
-  if(!/^[a-f0-9]{32}$/.test(id||'')){
-   id=Array.from(crypto.getRandomValues(new Uint8Array(16)),b=>b.toString(16).padStart(2,'0')).join('')
-   localStorage.setItem(key,id)
-  }
- }catch{return}
+ const pref=key+'-sharing'
+ let id='',off=true
+ function syncChoice(){
+  try{
+   const stored=localStorage.getItem(key)
+   const choice=localStorage.getItem(pref)
+   off=stored==='off'||!(choice==='on'||(!choice&&localStorage.getItem(key+'-seen')==='1'&&stored))
+   id=stored||''
+   if(!off&&!/^[a-f0-9]{32}$/.test(id)){
+    id=Array.from(crypto.getRandomValues(new Uint8Array(16)),b=>b.toString(16).padStart(2,'0')).join('')
+    localStorage.setItem(key,id)
+   }
+  }catch{off=true}
+ }
+ syncChoice()
  const order=[8,9,21,1,2,4,5,20,7,23,11,10,12,13,25,14,17,18,19]
- let last='',busy=false,off=false
+ let last='',busy=false,request=null
  function current(){
   const stage=order.indexOf(page===6?20:page)
   if(stage<0)return ''
@@ -916,26 +932,48 @@ document.addEventListener('visibilitychange',()=>{if(document.hidden)saveProgres
   const body=current()
   if(!body||body===last)return
   busy=true
-  const controller=new AbortController()
+  const controller=request=new AbortController()
   const timer=setTimeout(()=>controller.abort(),6000)
   try{
    const r=await fetch('/api/stage',{method:'POST',headers:{'Content-Type':'application/json'},body,signal:controller.signal,keepalive:true})
    if(r.ok)last=body
-  }catch{}finally{busy=false;clearTimeout(timer)}
+  }catch{}finally{busy=false;request=null;clearTimeout(timer)}
   if(current()!==body)report()
  }
- const banner=document.createElement('div')
- banner.style.cssText='max-width:480px;margin:auto;padding:8px 14px;background:#dce7ff;color:#152d51;font:14px/1.35 Segoe UI,Arial'
- banner.innerHTML='Организатор видит этап и число выполненных шагов. Ответы остаются на телефоне.<div style="display:flex;justify-content:space-between"><button>Понятно</button><button>Не делиться</button></div>'
- const [ok,stop]=banner.querySelectorAll('button')
- ok.onclick=()=>{banner.remove();try{localStorage.setItem(key+'-seen','1')}catch{};report()}
- stop.onclick=()=>{off=true;banner.remove();try{localStorage.setItem(key,'off')}catch{}}
- if(!seen)el.before(banner)
+ function applyChoice(){
+  syncChoice()
+  last=''
+  if(off)request?.abort()
+  else report()
+  const toggle=dlg.querySelector('#sharing')
+  if(toggle)paintToggle(toggle)
+ }
+ function paintToggle(toggle){
+  toggle.textContent=off?'Делиться прогрессом':'Не делиться прогрессом'
+  toggle.previousElementSibling.textContent=off?'Передача выключена':'Передача включена'
+ }
+ addSharingControls=()=>{
+  const box=document.createElement('div')
+  box.className='tgHelp'
+  box.innerHTML='<b>Прогресс игры</b><p>Можно показывать организатору текущий этап и число выполненных шагов. Ответы и сохранение остаются на телефоне.</p><div role="status"></div><button class="wide" id="sharing"></button>'
+  const toggle=box.querySelector('button')
+  paintToggle(toggle)
+  toggle.onclick=()=>{
+   try{
+    if(off&&localStorage.getItem(key)==='off')localStorage.removeItem(key)
+    localStorage.setItem(pref,off?'on':'off')
+    if(!off)localStorage.setItem(key,'off')
+    applyChoice()
+   }catch{toggle.previousElementSibling.textContent='Браузер не смог сохранить выбор.'}
+  }
+  dlg.querySelector('button.action').before(box)
+ }
+ window.addEventListener('storage',e=>{if(!e.key||e.key===key||e.key===pref)applyChoice()})
  new MutationObserver(report).observe(el,{childList:true})
  window.addEventListener('online',report)
  document.addEventListener('visibilitychange',report)
  setInterval(report,15000)
- setTimeout(report,seen?0:5000)
+ report()
 })()
 </script>
 </html>
